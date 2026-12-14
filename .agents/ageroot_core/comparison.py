@@ -121,6 +121,7 @@ class DryRunReport:
 @dataclass
 class ApplyOptions:
     allow_deletions: bool = False
+    template_commit: Optional[str] = None
 
 
 @dataclass
@@ -1382,6 +1383,8 @@ class AgerootUpdateEngine:
             deleted_paths: List[str] = []
             skipped_paths: List[str] = []
 
+            staged_snapshot_paths: List[str] = []
+
             # Phase 1: Stage and verify SHA-256
             for r in report.results.values():
                 if r.excluded:
@@ -1400,6 +1403,7 @@ class AgerootUpdateEngine:
                         expected_snap_sha = r.new_snapshot_sha256 or hashlib.sha256(snap_content.encode("utf-8")).hexdigest()
                         if snap_sha != expected_snap_sha:
                             raise RuntimeError(f"Staged snapshot SHA-256 verification failed for '{r.path}'")
+                        staged_snapshot_paths.append(clean_rel)
                     continue
 
                 if r.result_class in (ResultClass.CHANGED, ResultClass.UNVERIFIED, ResultClass.REGION_MERGE):
@@ -1423,6 +1427,7 @@ class AgerootUpdateEngine:
                         expected_snap_sha = r.new_snapshot_sha256 or hashlib.sha256(snap_content.encode("utf-8")).hexdigest()
                         if snap_sha != expected_snap_sha:
                             raise RuntimeError(f"Staged snapshot SHA-256 verification failed for '{r.path}'")
+                        staged_snapshot_paths.append(clean_rel)
 
                     applied_paths.append(r.path)
 
@@ -1433,6 +1438,8 @@ class AgerootUpdateEngine:
             now = datetime.now(timezone.utc)
             new_state = copy.deepcopy(self.state)
             new_state["rendered_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+            if opts.template_commit is not None:
+                new_state.setdefault("template", {})["commit"] = opts.template_commit
 
             existing_managed_map: Dict[str, dict] = {
                 self._normalize_rel_path(item["path"]): item
@@ -1503,8 +1510,7 @@ class AgerootUpdateEngine:
 
                 # 2. Atomically move baseline snapshots
                 if self.snapshots_enabled:
-                    for rel_path in applied_paths:
-                        clean_rel = self._normalize_rel_path(rel_path)
+                    for clean_rel in staged_snapshot_paths:
                         src_snap = stage_snapshots / clean_rel
                         if src_snap.exists():
                             dst_snap = self.snapshot_store.get_snapshot_path(clean_rel)

@@ -264,6 +264,10 @@ class DistributionService:
         )
         report = engine.dry_run(renders, options=dry_run_opts)
 
-        apply_opts = ApplyOptions(allow_deletions=allow_deletions)
+        template_commit = get_git_commit(self.repo_root) if components is None else None
+        apply_opts = ApplyOptions(
+            allow_deletions=allow_deletions,
+            template_commit=template_commit if template_commit != "unknown" else None,
+        )
         outcome = engine.apply(report, options=apply_opts)
         return report, outcome
