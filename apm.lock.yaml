@@ -14,13 +14,13 @@ dependencies:
   - .agents/skills/ageroot/references/SKILLS.md
   - .agents/skills/ageroot/scripts/ageroot.py
   deployed_file_hashes:
-    .agents/skills/ageroot/SKILL.md: sha256:63f7d0b835939ca7dca8154d3482337d895c7667a64a61dd869ae14c22ca93b6
+    .agents/skills/ageroot/SKILL.md: sha256:e6b3e046bdd7cfb06c7bcab76e38eef841fd9b65efaf7926a97c6bcf1129223b
     .agents/skills/ageroot/references/SETUP.md: sha256:f3fbb159405f989907d17e2b38ce8eb7f5fef3390c6caf7fef413bdba35f0adf
     .agents/skills/ageroot/references/SKILLS.md: sha256:47182504df43750483086aad808baa097d50e7386ba53f5025e99e4f6d43927b
     .agents/skills/ageroot/scripts/ageroot.py: sha256:42af6eb7da7320c7eaeda71bdf50b7877deafce6cc02fa7f5daf1d9a40d14040
   source: local
   local_path: ./skills/ageroot
-  content_hash: sha256:f75b78cd8676563c703b1ae6e9bff0257d8b0d6fd1ce92cd2dca79efe717d59b
+  content_hash: sha256:0daa39f09187b4ab6a31dc34b2545995d4f7c878c9fbd914a73ba58c43dedcc3
 - repo_url: _local/ageroot-orchestrate
   name: ageroot-orchestrate
   version: unknown
@@ -47,7 +47,7 @@ dependencies:
   - .agents/skills/ageroot-orchestrate/tests/test_validate.py
   deployed_file_hashes:
     .agents/skills/ageroot-orchestrate/README.md: sha256:75e07cfb8717afc8d46239b48d8967855926d8eb91bdc8293a8238d1caf09715
-    .agents/skills/ageroot-orchestrate/SKILL.md: sha256:35bbb2a60a55b906be202186c5b8f0d53b2558004f856ed9bd6fc9f7313d2b4b
+    .agents/skills/ageroot-orchestrate/SKILL.md: sha256:390846e5baaf0f7edc42575c3a6070a68ad635f2ea706d0805ee2b6736a0e242
     .agents/skills/ageroot-orchestrate/lifecycle-map.md: sha256:6de62e1956e695106e8262f77508930e4fc71b802258c92cc6ad1f1eb7100350
     .agents/skills/ageroot-orchestrate/manifest.yaml: sha256:8d978258420a9469fa850f5472a70b7862f4e1918f4846d4f0d12671a9676323
     .agents/skills/ageroot-orchestrate/orca/RUNBOOK.md: sha256:f3cf18a195826c2adabc12c2af4e65348afd677ccb39289638290672bfb89ddc
@@ -66,7 +66,7 @@ dependencies:
     .agents/skills/ageroot-orchestrate/tests/test_validate.py: sha256:57d9e0d3b441059e66663efed154bec1386b12bc23201841d743485e0f30bc8e
   source: local
   local_path: ./skills/ageroot-orchestrate
-  content_hash: sha256:8951836afa8dbb3e838ffd841bc5082865e55b0d16354ac9d698af4ca7bba040
+  content_hash: sha256:844d27b6f353f64801aa813c55b6be934cf7583f58d564ebde13e058ca966d3b
 - repo_url: _local/ageroot-roles
   name: ageroot-roles
   version: unknown
@@ -77,12 +77,12 @@ dependencies:
   - .agents/skills/ageroot-roles/scripts/roles.py
   - .agents/skills/ageroot-roles/tests/test_roles.py
   deployed_file_hashes:
-    .agents/skills/ageroot-roles/SKILL.md: sha256:b8e248f353153e59ac069c014b691a687ffeb568e08b601cdddc1a0e3515cdb2
+    .agents/skills/ageroot-roles/SKILL.md: sha256:348cc0aa5f04a880fe474916c8d11e979a29fa7cff43e678df3385561611fa14
     .agents/skills/ageroot-roles/scripts/roles.py: sha256:f8c991e605471a38bd8b2c206217da8979d5d85249817de974c1869e44ecca21
     .agents/skills/ageroot-roles/tests/test_roles.py: sha256:d79c9e106c0c8c7eaf9c0205f05abfa03bcf46fa310409e32ec91124018a61a3
   source: local
   local_path: ./skills/ageroot-roles
-  content_hash: sha256:7709a4b2f505c25cbf6222570a7820beb5b99857de252be248b455984cc8b008
+  content_hash: sha256:9a6c1fd58e49d9f58e2f88ae823206a960c53f55d2ff577cd72d9ffd00458b80
 - repo_url: _local/memory-maintenance
   name: memory-maintenance
   version: unknown
@@ -94,13 +94,13 @@ dependencies:
   - .agents/skills/memory-maintenance/tests/test_concurrency.sh
   - .agents/skills/memory-maintenance/tests/test_maintenance.sh
   deployed_file_hashes:
-    .agents/skills/memory-maintenance/SKILL.md: sha256:6d5256b96c4e258395d354d7c8b94b340390a6ea1e1966b179e340a12dae6415
+    .agents/skills/memory-maintenance/SKILL.md: sha256:d03b288e217de0f0f924d089f34cad35bab49592f831e2f42090e15182e77e54
     .agents/skills/memory-maintenance/scripts/memory_maintenance.py: sha256:9a67bc0150d063de3a0b7de480d4c03c6df21a95e1baafb71959cec37a9b89c1
     .agents/skills/memory-maintenance/tests/test_concurrency.sh: sha256:febcd516d87defb74247a9fa968f7cbe554237ff48b5ab7166ce0ad4ab754708
     .agents/skills/memory-maintenance/tests/test_maintenance.sh: sha256:d57d7e99fe18ae67743f461c9835e5cf0d15f8519643d2e4661f85efd2177df6
   source: local
   local_path: ./skills/memory-maintenance
-  content_hash: sha256:a9724c922f21cefa73ecbae702fdd9ba98c7e8997d9c390721ac2c7bacdca329
+  content_hash: sha256:c3bad4d3e311496cc04bac2ff460b2ef79b9ed3cf5959140d4c4432d748e3503
 - repo_url: _local/memory-manager
   name: memory-manager
   version: unknown
@@ -149,7 +149,7 @@ dependencies:
   - .agents/skills/memory-manager/tests/test_reflect.sh
   deployed_file_hashes:
     .agents/skills/memory-manager/AUDIT.md: sha256:39563787df69945e9889f1246d66b452bc15e40cfc9ab0ff6932dfc274a02e36
-    .agents/skills/memory-manager/SKILL.md: sha256:4244d4d0b1243f090509c62136cdf221f77247e392f746d1b67be45e0d020b2d
+    .agents/skills/memory-manager/SKILL.md: sha256:bc012bce0c6870ac0acc2efb934da64a47ce786c5c77dce1711aa27349019bbd
     .agents/skills/memory-manager/requirements.txt: sha256:7589fc954d783e1bc2d80b006a3098488cf9b20d7be3021051f5a9e9fdefdf61
     .agents/skills/memory-manager/scripts/common_resolver.py: sha256:744d8e7e5b9ba19903b4c63da5c0aa0f8a0b0d340ee727bb8c8b17c266990344
     .agents/skills/memory-manager/scripts/memory_manager.py: sha256:48f9d1532adad1e264307a50babde5fcfc404f420f4d65acca5b5e6e84a31c30
@@ -190,14 +190,19 @@ dependencies:
     .agents/skills/memory-manager/tests/test_reflect.sh: sha256:3291e318518986cdd820b0eaee8bd8f680f063632657f4f85f320bf36a6d6a83
   source: local
   local_path: ./skills/memory-manager
-  content_hash: sha256:1038be3a125abe42b3e70f439fdb225f9b613182f28b1df7d598a379cadd3347
+  content_hash: sha256:5a4be0697dc6b358de57c92304346695fe32459df7c832f9a297517a5b236a0f
 - repo_url: _local/plan-proposals
   name: plan-proposals
   version: unknown
   package_type: claude_skill
+  deployed_files:
+  - .agents/skills/plan-proposals
+  - .agents/skills/plan-proposals/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/plan-proposals/SKILL.md: sha256:c9ab7cf9da27c0a2df32988d1186d69ed1e4a481907d23d29091e89800e55a3f
   source: local
   local_path: ./skills/plan-proposals
-  content_hash: sha256:b66664902dbe800e2cf7e45b8343c571978296a2973029839d010e0b7d7917e5
+  content_hash: sha256:ad619f6ea5ede27e767af251bf76493e6c4ab7e5f53d766cb08797e33787c0e3
 - repo_url: juliusbrussee/caveman
   materialization_repo_url: JuliusBrussee/caveman
   name: caveman
@@ -637,7 +642,7 @@ deployments:
   owners:
   - ./skills/ageroot-orchestrate
   active_owner: ./skills/ageroot-orchestrate
-  content_hash: sha256:35bbb2a60a55b906be202186c5b8f0d53b2558004f856ed9bd6fc9f7313d2b4b
+  content_hash: sha256:390846e5baaf0f7edc42575c3a6070a68ad635f2ea706d0805ee2b6736a0e242
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot-orchestrate/lifecycle-map.md
@@ -799,7 +804,7 @@ deployments:
   owners:
   - ./skills/ageroot-roles
   active_owner: ./skills/ageroot-roles
-  content_hash: sha256:b8e248f353153e59ac069c014b691a687ffeb568e08b601cdddc1a0e3515cdb2
+  content_hash: sha256:348cc0aa5f04a880fe474916c8d11e979a29fa7cff43e678df3385561611fa14
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot-roles/scripts/roles.py
@@ -826,7 +831,7 @@ deployments:
   owners:
   - ./skills/ageroot
   active_owner: ./skills/ageroot
-  content_hash: sha256:63f7d0b835939ca7dca8154d3482337d895c7667a64a61dd869ae14c22ca93b6
+  content_hash: sha256:e6b3e046bdd7cfb06c7bcab76e38eef841fd9b65efaf7926a97c6bcf1129223b
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot/references/SETUP.md
@@ -1186,7 +1191,7 @@ deployments:
   owners:
   - ./skills/memory-maintenance
   active_owner: ./skills/memory-maintenance
-  content_hash: sha256:6d5256b96c4e258395d354d7c8b94b340390a6ea1e1966b179e340a12dae6415
+  content_hash: sha256:d03b288e217de0f0f924d089f34cad35bab49592f831e2f42090e15182e77e54
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/memory-maintenance/scripts/memory_maintenance.py
@@ -1240,7 +1245,7 @@ deployments:
   owners:
   - ./skills/memory-manager
   active_owner: ./skills/memory-manager
-  content_hash: sha256:4244d4d0b1243f090509c62136cdf221f77247e392f746d1b67be45e0d020b2d
+  content_hash: sha256:bc012bce0c6870ac0acc2efb934da64a47ce786c5c77dce1711aa27349019bbd
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/memory-manager/requirements.txt
@@ -1583,6 +1588,24 @@ deployments:
   - ./skills/memory-manager
   active_owner: ./skills/memory-manager
   content_hash: sha256:3291e318518986cdd820b0eaee8bd8f680f063632657f4f85f320bf36a6d6a83
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/plan-proposals
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/plan-proposals
+  active_owner: ./skills/plan-proposals
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/plan-proposals/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/plan-proposals
+  active_owner: ./skills/plan-proposals
+  content_hash: sha256:c9ab7cf9da27c0a2df32988d1186d69ed1e4a481907d23d29091e89800e55a3f
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/planning-with-files
