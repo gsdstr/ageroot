@@ -1,8 +1,7 @@
 # AGENTS.md — Adapter for Ageroot
 
 <!-- region:adapter kind:generated -->
-Reads `.agents/AGENTS.md` before doing any work. This file points it at
-the portable brain in `.agents/`.
+Portable instructions live in `.agents/`.
 
 ## Startup
 Read `.agents/AGENTS.md` before doing any work.
@@ -10,16 +9,22 @@ Read `.agents/AGENTS.md` before doing any work.
 ## Hard rules
 - No force push to `main`, `production`, `staging`.
 
+## Working with the Owner
+
+- Challenge requests when materially flawed or when a clearly better alternative exists. Explain the tradeoff, recommend an approach, and await the Owner's decision. Proceed on minor preferences.
+- Understand the design before implementation, especially detailed or unconventional designs. Explicit requirements and architecture bind. Get approval for any deviation, even a conventional one.
+- Extract goal, constraints, and open decisions from exploratory messages. Treat examples and tentative details as context. Confirm interpretations that materially affect results.
+- Be direct and technical. Identify concrete errors in reasoning, decisions, or work habits. Skip flattery, reflexive agreement, insults, and moralizing. Keep required caveats brief.
+
 ## Managed regions
 
-This file uses the `managed-regions` update strategy.
+Updates use `managed-regions`.
 
-- Keep every Ageroot region marker intact, paired, and unnested.
-- Ageroot replaces `generated` regions during an approved update.
-- Put project-specific instructions only in the `project` user region. Ageroot
-  preserves that region across updates.
-- A malformed marker structure blocks the update instead of guessing how to
-  merge the file.
+- Keep markers intact, paired, and unnested.
+- Approved updates replace `generated` regions.
+- Put project-specific instructions only in the preserved `project` user region.
+- Malformed markers block updates.
+
 <!-- endregion:adapter -->
 
 <!-- region:project kind:user -->
