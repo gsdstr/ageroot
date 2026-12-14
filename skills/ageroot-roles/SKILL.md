@@ -1,31 +1,27 @@
 ---
 name: ageroot-roles
-description: Resolve canonical roles to local harnesses and models, inspect configuration inheritance, or set up machine preferences. Use for /ageroot-roles or when orchestration needs role routing.
+description: Resolve orchestration roles to harnesses and models, inspect inheritance, or configure machine preferences (/ageroot-roles).
 ---
 
 # Role routing
 
-Run `python3 <this-skill>/scripts/roles.py` directly; no package installation,
-PYTHONPATH, provider credentials, or network access is required.
+Run `python3 <this-skill>/scripts/roles.py` directly. No install, PYTHONPATH, provider credentials, or network access required.
 
 ## Commands
 
 - `show [--format text|json]`: inspect all six canonical roles, their ordered
   targets, and the winning configuration layer. `--json` aliases JSON format.
 - `setup [--local|--team|--global] [--non-interactive]`: probe PATH for `agy`,
-  `codex`, `claude`, `orca`, and `hermes`; write preferences atomically. Local
-  is the default. Existing roles in the destination are preserved; missing
-  roles are populated from detected harnesses. With no detected binaries,
-  generated roles are explicitly disabled. Interactive mode confirms the
-  destination before writing; non-interactive mode writes immediately.
+  `codex`, `claude`, `orca`, and `hermes`; write preferences atomically. Defaults to local. Preserves existing roles and fills missing roles from detected harnesses.
+  If no binaries are detected, setup disables each missing role with `targets: []`.
+  Interactive setup confirms the destination. Non-interactive setup writes immediately.
 - `resolve <role> [--exclude-model <id>] [--exclude-family <family>]`: emit
   versioned JSON with `resolved` or `unavailable`, winning layer, selected
   target/index, readiness, and rejection trace. Exclusion flags repeat.
   Unavailable is a valid routing result (exit 0); malformed configuration is
   an error (exit 2, JSON diagnostic on stderr).
 
-Every command accepts `--workspace <path>` (`--root` alias) before or after
-its subcommand. Without it, walk upward from cwd to the first `.agents/`.
+Every command accepts `--workspace <path>` (`--root` alias) on either side of its subcommand. Default to the nearest ancestor (including cwd) containing `.agents/`.
 Global setup works outside a workspace.
 
 ## Configuration hierarchy

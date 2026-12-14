@@ -1,13 +1,12 @@
 ---
 name: ageroot-orchestrate
-description: Coordinate a task across intake, research and planning, implementation, and review and integration with Owner gates and budgets. Use for /ageroot-orchestrate or an end-to-end multi-role lifecycle.
+description: Use for /ageroot-orchestrate or end-to-end multi-role intake, research, planning, implementation, review, and integration with Owner gates and budgets.
 ---
 
 # Task orchestration
 
 1. Read `manifest.yaml`, `lifecycle-map.md`, and the current phase under
-   `phases/`. These define lifecycle authority, handoffs, Owner gates, budget
-   allocation, and rework loops. Validate the package with
+   `phases/`. Follow their rules for authority, handoffs, gates, budgets, and rework. Validate with
    `python3 <this-skill>/scripts/validate.py --package`.
 2. Record objective, acceptance evidence, scope, mode, resource budget, and
    phase state in an isolated `.planning/<plan-id>/`. Owner retains budget
@@ -16,8 +15,7 @@ description: Coordinate a task across intake, research and planning, implementat
    `python3 <skills-dir>/ageroot-roles/scripts/roles.py resolve <role> --workspace <root>`.
    Record winning layer, target, and rejection trace. Resolve `unavailable`
    with the Owner; do not bypass an explicit disabled or exhausted role.
-4. Complete phases in manifest order. Each handoff must satisfy its declared
-   schema, entry/exit criteria, and producing/consuming role contracts. Owner
+4. Complete phases in manifest order. Each handoff must satisfy its declared schema, entry/exit criteria, and producer/consumer contracts. Owner
    decisions are mandatory at Start, Plan-to-Build, and Final Acceptance.
    Pause affected branches at gates; independent branches may continue within
    their own scope and budget.
@@ -32,8 +30,7 @@ description: Coordinate a task across intake, research and planning, implementat
    or stops work. Default per-output and Builder–Reviewer rework limits are
    three; apply Owner overrides recorded in the plan.
 7. Integrate accepted artifacts, record verification and unresolved risks, and
-   produce the release packet for Owner Final Acceptance. Completion requires
-   recorded acceptance and all required handoffs, not merely finished coding.
+   produce the release packet for Owner Final Acceptance. After coding, keep the task open until acceptance is recorded and all required handoffs are complete.
 
 Candidate traversal is allowed only before execution begins. After an agent
 starts a turn, modifies files, or incurs usage, reconcile failure and partial

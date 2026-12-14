@@ -1,12 +1,11 @@
 ---
 name: memory-manager
-description: Manage project-owned episodic and semantic memory safely. Use when recording reflections, staging or reviewing lesson candidates, rendering LESSONS.md, retracting a lesson, or searching memory.
+description: Record episodic reflections, stage or review lesson candidates, render LESSONS.md, retract lessons, or search episodic and semantic memory.
 ---
 
 # Memory manager
 
-Use this skill for core memory lifecycle operations. Runtime code is owned by
-this skill; memory data is project-owned and stored under the configured data root.
+Skill owns runtime. Project owns data under the configured data root.
 
 ## Trigger
 
@@ -18,8 +17,7 @@ and querying memory via SQLite FTS5 with fallback.
 
 - Source episodic and semantic journals (`episodic/AGENT_LEARNINGS.jsonl` and
   `semantic/lessons.jsonl`) are append-only during normal task workflow.
-- Knowledge acceptance is strictly an explicit human/agent review action with a
-  mandatory reviewer and rationale. Automatic acceptance is never performed.
+- Acceptance requires explicit human or agent review, reviewer identity, and rationale. Never auto-accept.
 - Candidate files and derived projections (`semantic/LESSONS.md`, `.index/memory.db`,
   `REVIEW_QUEUE.md`) update during workflow operations.
 - All operations synchronize using a bounded root lock (`.lock`).

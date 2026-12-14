@@ -1,21 +1,21 @@
 ---
 name: plan-proposals
-description: Turn the outcomes of grill-me or grill-with-docs into an agreed plan. Use when asked to resolve remaining choices through numbered proposals and finish by offering to record the decision.
+description: Resolve grill-me or grill-with-docs outcomes through numbered proposals, agree on a plan, and offer a decision record.
 ---
 
 # Plan proposals
 
 ## Recover the agreed context
 
-Read the interview outcome in the conversation or the selected planning artifact. Carry forward the agreed outcome, scope, constraints, terms, and decisions. Read referenced glossary entries and decision records when relevant. Use existing decisions as inputs unless the user reopens them.
+Recover agreed outcome, scope, constraints, terms, and decisions from the interview or selected planning artifact. Consult referenced glossary entries and decision records when relevant. Use existing decisions as inputs unless the user reopens them.
 
 If the work already has a plan managed by `planning-with-files`, use its plan selection and file ownership rules. Keep the plan, research findings, and progress in their respective files. Otherwise, use the conversation unless the user requests a durable plan.
 
 ## Resolve the remaining choices
 
-Check facts against available sources before asking the user. Apply `grilling`'s dependency rule: show choices whose prerequisites are settled. Within a round, lead with choices that most affect the plan.
+Check facts against available sources before asking. Apply only the dependency rule from `grilling` here. Present choices with settled prerequisites, highest impact first.
 
-Use Markdown. Give each proposal a stable number, a recommendation, a short rationale, and lettered alternatives with their material trade-offs. Keep numbers and letters stable across rounds. Give a materially replaced proposal a new number and reference the prior one. Retain withdrawn and superseded proposals in the decision history and leave their numbers retired.
+Use Markdown. Number each proposal. Give a recommendation, brief rationale, and lettered alternatives with material tradeoffs. Keep numbers and letters stable across rounds. For material replacements, assign a new number and reference the old. Preserve withdrawn and superseded proposals in the decision history. Retire their numbers.
 
 Explain the reply forms in the first round:
 
@@ -37,7 +37,7 @@ End every final plan with one question asking whether to record the agreed decis
 
 Plan acceptance and record approval authorize their respective steps only. Treat `implement` or an equivalent explicit request as permission to start the agreed scope. If required decisions are still open, show them and continue planning. Ask for a start request once the plan is agreed.
 
-With an agreed plan and an explicit start request, ask whether to write the decision record if the user has yet to answer. Keep the start request pending. On approval, write the record first. On refusal, skip the record. In either case, proceed under the existing start request. If the record choice is already settled for this plan, proceed without asking again.
+With an agreed plan and explicit start request, ask about the record only if the user has yet to decide. In that case, keep the start request pending until the user answers. Honor an existing answer without asking again. Write an approved record first or skip a declined record, then implement under the original start request.
 
 In formal Ageroot orchestration, use the agreed plan as input to `task_spec.md` and follow `ageroot-orchestrate`. Implementation begins after the Owner approves Plan-to-Build.
 

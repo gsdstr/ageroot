@@ -1,20 +1,15 @@
 ---
 name: memory-maintenance
-description: Perform offline memory clustering, candidate staging, decay/archival, review queue updates, and FTS rebuilds. Depends on memory-manager.
+description: Explicit offline memory clustering, candidate staging, decay/archival, review queue updates, and FTS rebuilds. Requires memory-manager.
 ---
 
 # Memory maintenance
 
-Use this skill for explicit maintenance of project memory. It depends on the
-shared runtime provided by `memory-manager`.
-
 ## Operating rules
 
-- Run explicitly outside active task work. It is never invoked automatically on
-  session end or task completion.
+- Run explicitly outside active tasks. Never auto-run at task or session end.
 - Clusters recurring episodic experiences and stages candidate patterns for review.
-- Never automatically accepts proposed knowledge; acceptance remains an explicit
-  review action in `memory-manager`.
+- Only explicit `memory-manager` review can accept knowledge.
 - Applies decay and archival to stale low-salience episodes. Maintenance may
   rewrite retained episodic journals using crash-safe atomic replace under a bounded root lock.
 - Updates `REVIEW_QUEUE.md` and rebuilds the `.index/memory.db` FTS5 index.

@@ -1,23 +1,20 @@
 ---
 name: ageroot
-description: Install, configure, dry-run, and update the Ageroot agent-infrastructure stack. Use for "install ageroot", "update ageroot", "dry run update", "check ageroot", or reviewing configuration and state.
+description: Install or configure the Ageroot stack, check drift, dry-run or apply updates, and inspect configuration or state.
 ---
 
 # Ageroot skill
 
-Use this skill to configure, verify, dry-run, and update the portable Ageroot agent infrastructure in a repository.
-
 ## Triggers
 
-Use when the user asks to:
 - Check Ageroot stack integrity or detect drift (`check ageroot`, `ageroot status`)
 - Run a dry-run comparison of pending template updates (`dry run update`, `ageroot plan`)
 - Apply approved updates to the Ageroot stack (`update ageroot`, `ageroot apply`)
 - Install or bootstrap Ageroot in a target repository (`install ageroot`, `setup ageroot`)
 
-Do not use this skill for APM package management (`apm install`, `apm add`, `apm remove`); use direct `apm` CLI commands for skill packages.
-
 ## Safety and mutation boundary
+
+APM package management is outside this skill. Run `apm install`, `apm add`, or `apm remove` directly.
 
 - Always run `plan` (dry run) and present a summary-first confirmation report before executing `apply`.
 - Never execute `apply` if the dry run reports `conflict`, `blocked`, or `invalid-link`.
@@ -50,6 +47,5 @@ python3 "$RUNNER" snapshot-sync
 
 ## References
 
-Detailed protocol and historical guides:
 - [Ageroot Setup and Updates Protocol](references/SETUP.md): comprehensive dry-run comparison, snapshot persistence, and render strategies.
 - [Project Skills Reference](references/SKILLS.md): APM manifest conventions and requirements.
