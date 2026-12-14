@@ -8,12 +8,23 @@ dependencies:
     - ./skills/ageroot
     - ./skills/ageroot-orchestrate
     - ./skills/ageroot-roles
+    - ./skills/plan-proposals
     - ./skills/memory-manager
     - ./skills/memory-maintenance
     # Core & workflow skills
     - JuliusBrussee/caveman/skills/caveman
+    - JuliusBrussee/caveman/skills/ultracave
     - JuliusBrussee/caveman/skills/caveman-commit
     - JuliusBrussee/caveman/skills/caveman-explore
     - JuliusBrussee/caveman/skills/caveman-review
     - OthmanAdi/planning-with-files
-    - mattpocock/skills
+    - mattpocock/skills/skills/engineering/domain-modeling
+    - mattpocock/skills/skills/engineering/grill-with-docs
+    - mattpocock/skills/skills/engineering/prototype
+    - mattpocock/skills/skills/engineering/research
+    - mattpocock/skills/skills/engineering/wayfinder
+    - mattpocock/skills/skills/productivity/grill-me
+    - mattpocock/skills/skills/productivity/grilling
+    - mattpocock/skills/skills/productivity/handoff
+    - mattpocock/skills/skills/productivity/to-questionnaire
+    - mattpocock/skills/skills/productivity/writing-for-agents
