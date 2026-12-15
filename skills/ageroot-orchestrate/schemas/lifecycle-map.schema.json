@@ -2,11 +2,46 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Neutral orchestration lifecycle map",
   "type": "object",
-  "required": ["phase_order", "owner_gates", "loopbacks"],
+  "required": [
+    "phase_order",
+    "owner_gates",
+    "loopbacks",
+    "phases",
+    "scenarios",
+    "budget_limits",
+    "rework_limit"
+  ],
   "properties": {
-    "phase_order": {"const": ["intake", "research-planning", "implementation", "review-integration"]},
-    "owner_gates": {"type": "array", "minItems": 3},
-    "loopbacks": {"type": "array"}
+    "phase_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "owner_gates": {
+      "type": "array",
+      "minItems": 3
+    },
+    "loopbacks": {
+      "type": "array"
+    },
+    "phases": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "phase-template.schema.json"
+      }
+    },
+    "scenarios": {
+      "type": "object"
+    },
+    "budget_limits": {
+      "type": "object"
+    },
+    "rework_limit": {
+      "type": "integer",
+      "minimum": 0
+    }
   },
   "additionalProperties": false
 }

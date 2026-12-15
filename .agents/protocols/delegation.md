@@ -19,7 +19,7 @@ If Orca orchestration was requested, use Orca only. Confirm `orca status --json`
 load `orca skills get orchestration`, and stop on runtime or feature failure; do
 not silently replace it with another delegation mechanism.
 
-Role routing uses `/ageroot-roles` to resolve canonical roles through workspace
+Role routing uses `ageroot-orchestrate/scripts/roles.py` to resolve canonical roles through workspace
 and user preferences. Lifecycle, budgets, gates, and independent review belong
 to `/ageroot-orchestrate`; resolve targets before dispatch.
 

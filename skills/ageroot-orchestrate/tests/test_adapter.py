@@ -54,8 +54,8 @@ roles:
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads(result.stdout)
         self.assertEqual(plan['routing_status'], 'resolved')
-        self.assertEqual(plan['tasks'][2]['assigned_model'], 'gpt-builder')
-        reviewer = plan['tasks'][3]
+        self.assertEqual(next(task for task in plan['tasks'] if task['role'] == 'Builder')['assigned_model'], 'gpt-builder')
+        reviewer = next(task for task in plan['tasks'] if task['role'] == 'Reviewer')
         self.assertEqual(reviewer['assigned_model'], 'claude-review')
         self.assertEqual(reviewer['assigned_harness'], 'claude')
         self.assertEqual(reviewer['resolution']['candidate_index'], 1)
@@ -74,7 +74,7 @@ roles:
         self.assertEqual(dry.returncode, 0, dry.stderr)
         plan = json.loads(dry.stdout)
         self.assertEqual(plan['routing_status'], 'unavailable')
-        self.assertEqual(plan['tasks'][3]['resolution']['reason'], 'builder-unavailable-for-independence')
+        self.assertEqual(next(task for task in plan['tasks'] if task['role'] == 'Reviewer')['resolution']['reason'], 'builder-unavailable-for-independence')
         apply = self.run_adapter('--apply')
         self.assertEqual(apply.returncode, 2)
         self.assertIn('role routing unavailable', apply.stderr)
@@ -86,7 +86,46 @@ roles:
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads(result.stdout)
         self.assertEqual(plan['routing_status'], 'unavailable')
-        self.assertEqual(plan['tasks'][3]['resolution']['reason'], 'builder-family-unverified')
+        self.assertEqual(next(task for task in plan['tasks'] if task['role'] == 'Reviewer')['resolution']['reason'], 'builder-family-unverified')
+
+    def test_auto_routes_two_reviewers_in_parallel(self):
+        binary = self.root / 'bin/opencode'
+        binary.write_text('#!/bin/sh\nexit 0\n')
+        binary.chmod(0o755)
+        path = self.root / '.agents/roles.yaml'
+        path.write_text(path.read_text() + '      - harness: opencode\n        model: auto\n')
+        result = self.run_adapter('--scenario', 'auto')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        self.assertEqual(plan['routing_status'], 'resolved')
+        self.assertEqual(plan['preflight']['independence'], 'unverified')
+        tasks = [task for task in plan['tasks'] if task['phase'] == 'implementation']
+        self.assertEqual([task['role'] for task in tasks], ['Builder', 'Reviewer', 'Reviewer'])
+        self.assertEqual([task['assigned_model'] for task in tasks[1:]], ['claude-review', 'auto'])
+        self.assertEqual(tasks[1]['depends_on'], [tasks[0]['id']])
+        self.assertEqual(tasks[1]['depends_on'], tasks[2]['depends_on'])
+        self.assertNotEqual(tasks[1]['id'], tasks[2]['id'])
+        self.assertIn('Author', {task['role'] for task in plan['tasks']})
+        self.assertIn('Integrator', {task['role'] for task in plan['tasks']})
+
+    def test_auto_blocks_without_two_eligible_reviewers(self):
+        result = self.run_adapter('--scenario', 'auto')
+        plan = json.loads(result.stdout)
+        self.assertEqual(plan['preflight']['reasons']['reviewer'], 'no-compatible-review-panel')
+
+    def test_plan_has_no_builder_or_review(self):
+        result = self.run_adapter('--scenario', 'plan')
+        plan = json.loads(result.stdout)
+        self.assertEqual([task['role'] for task in plan['tasks']], ['Coordinator', 'Researcher', 'Author'])
+        self.assertEqual(plan['decision_tasks'], ['Start'])
+
+    def test_review_requires_builder_provenance(self):
+        result = self.run_adapter('--scenario', 'review')
+        plan = json.loads(result.stdout)
+        self.assertEqual(plan['preflight']['reasons']['reviewer'], 'builder-provenance-required')
+        result = self.run_adapter('--scenario', 'review', '--builder-model', 'gpt-builder',
+                                  '--builder-harness', 'codex')
+        self.assertEqual(json.loads(result.stdout)['tasks'][0]['assigned_model'], 'claude-review')
 
     def test_execute_requires_owner_start(self):
         result = self.run_adapter('--execute')

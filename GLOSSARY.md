@@ -12,6 +12,12 @@ The human who owns a task's objective, budget authority, mandatory gates, and
 final acceptance.
 _Avoid_: sponsor, product owner, requester, approver
 
+**Delegated Owner**
+The invoking agent in the `auto` scenario. It records gate decisions within
+the human Owner's brief and assigns a separate Coordinator. The human retains
+authority over architecture constraints, budget increases, and permissions
+outside the brief.
+
 **Coordinator**:
 The agent role that directs the task lifecycle, maintains its plan,
 dependencies, limits, and escalations; it does not acquire the Owner's

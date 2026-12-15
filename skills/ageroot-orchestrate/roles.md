@@ -1,8 +1,3 @@
----
-name: ageroot-roles
-description: Resolve orchestration roles to harnesses and models, inspect inheritance, or configure machine preferences (/ageroot-roles).
----
-
 # Role routing
 
 Run `python3 <this-skill>/scripts/roles.py` directly. No install, PYTHONPATH, provider credentials, or network access required.
@@ -12,7 +7,7 @@ Run `python3 <this-skill>/scripts/roles.py` directly. No install, PYTHONPATH, pr
 - `show [--format text|json]`: inspect all six canonical roles, their ordered
   targets, and the winning configuration layer. `--json` aliases JSON format.
 - `setup [--local|--team|--global] [--non-interactive]`: probe PATH for `agy`,
-  `codex`, `claude`, `orca`, and `hermes`; write preferences atomically. Defaults to local. Preserves existing roles and fills missing roles from detected harnesses.
+  `codex`, `claude`, `opencode`, `omp`, `pi`, and `hermes`; write preferences atomically. Defaults to local. Preserves existing roles and fills missing roles from detected harnesses.
   If no binaries are detected, setup disables each missing role with `targets: []`.
   Interactive setup confirms the destination. Non-interactive setup writes immediately.
 - `resolve <role> [--exclude-model <id>] [--exclude-family <family>]`: emit
@@ -60,18 +55,36 @@ Quote numeric-looking model IDs. Partial role maps inherit missing roles.
 
 `missing` means the binary is absent from PATH. `supported` means a known
 invocation surface (`agy`, `codex`, `claude`) is present. Other present
-surfaces, including `orca` and `hermes`, are `unverified`; resolution may
+surfaces, including `opencode`, `omp`, `pi`, and `hermes`, are `unverified`; resolution may
 select them, but the Coordinator must check runtime support before dispatch.
 All model availability remains unverified offline. Binary presence does not
 prove model access or subscription entitlement.
 
-For Reviewer, pass the active Builder's model and family as exclusions.
 Families include `gpt` (including Codex), `gemini`, `claude`, `llama`, `qwen`,
-and `deepseek`, and `mimo`. Opaque/default IDs have family `unknown`; family exclusion
-rejects those because independence cannot be established. Orchestration
-must additionally isolate Reviewer worker context.
+`deepseek`, and `mimo`. Opaque/default IDs have family `unknown`; family exclusion
+rejects those because independence cannot be established. See `scenarios.md` for Reviewer isolation and the routed exception in `auto`.
 
-Automatic candidate traversal is limited to pre-dispatch checks. Once a turn
-starts, files change, or usage accrues, reconcile failures explicitly with
-the Coordinator before selecting another target. Lifecycle policy lives in
-`/ageroot-orchestrate`.
+## Choose a runner
+
+Token bands are relative per worker. Provider cost depends on the route and subscription.
+
+| Role | Tokens | Reasoning | Model criterion | Harness criterion |
+|---|---|---|---|---|
+| Owner | Medium | High | Resolve scope, authority, acceptance | Current agent in `auto` |
+| Coordinator | High | High | Explicit model with context for active handoffs | Assign, monitor, retain decisions |
+| Researcher | High | Medium | Extract evidence, prefer `auto` | Search, read |
+| Author | Medium | High | Specify behavior and checks, prefer `plan` | Read, write |
+| Builder | Very high | High | Implement and debug, prefer `code` | Edit, shell, test |
+| Reviewer | High | High | Find failures, at least one Explicit in `auto` | Isolated, read-only |
+| Integrator | Medium | Medium | Reconcile changes, prefer `code` | Git, build, test |
+
+In `roles.yaml`, declare provider aliases in the existing `model` field, such as
+`{harness: omp, model: code}` (write as block YAML). `auto`, `code`, and `plan`
+are Routed targets on OpenCode, OMP, and Pi. Place explicit fallbacks in the same
+role list. Confirm how the host passes its alias before dispatch. A route can
+select a different model on each call. Orca supervises these harnesses.
+
+`discover` lists installed binaries and routes declared in the winning config.
+Discovery caches PATH probes for the current command. Provider access stays
+unverified offline. `preflight --scenario auto` evaluates Builder and Reviewer
+combinations, counts minimum turns, and returns assignments or diagnostic evidence.

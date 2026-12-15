@@ -84,15 +84,6 @@ def get_default_components() -> Dict[str, DistributionComponent]:
                 target_prefix=".agents/skills/ageroot-orchestrate",
             )],
         ),
-        "ageroot-roles": DistributionComponent(
-            name="ageroot-roles",
-            description="First-party standalone role routing skill",
-            is_default=True,
-            rules=[MappingRule(
-                source_prefix="skills/ageroot-roles",
-                target_prefix=".agents/skills/ageroot-roles",
-            )],
-        ),
         "memory": DistributionComponent(
             name="memory",
             description="First-party memory-manager and memory-maintenance skills (opt-in)",

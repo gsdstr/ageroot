@@ -48,11 +48,9 @@ def main() -> int:
     args = parser.parse_args()
     if args.write and args.target is None:
         parser.error('--write requires --target; canonical skill needs no implicit mirror')
-    for required in ('SKILL.md', 'manifest.yaml', 'lifecycle-map.md', 'orca/adapter.py', 'orca/RUNBOOK.md'):
+    for required in ('SKILL.md', 'roles.md', 'scenarios.md', 'scripts/roles.py', 'manifest.yaml', 'lifecycle-map.md', 'orca/adapter.py', 'orca/RUNBOOK.md'):
         if not (SOURCE_ROOT / required).is_file():
             parser.error(f'missing canonical skill file: {required}')
-    if not (REPO_ROOT / 'skills/ageroot-roles/scripts/roles.py').is_file():
-        parser.error('missing sibling role routing skill')
     subprocess.run([sys.executable, str(SOURCE_ROOT / 'scripts/validate.py'), '--package'], check=True)
     if args.target:
         if args.write:

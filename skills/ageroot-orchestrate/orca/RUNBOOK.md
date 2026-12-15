@@ -48,11 +48,11 @@ orca orchestration check --ack <delivery_id> --wait --types "worker_done,escalat
 
 ## Role-to-harness dispatch mapping
 
-Resolve every assignment with the sibling `/ageroot-roles` skill:
+Resolve every assignment with the bundled resolver:
 
 ```bash
-python3 <skills-dir>/ageroot-roles/scripts/roles.py resolve builder --workspace <root>
-python3 <skills-dir>/ageroot-roles/scripts/roles.py resolve reviewer --workspace <root> --exclude-model <builder-model> --exclude-family <builder-family>
+python3 <this-skill>/scripts/roles.py resolve builder --workspace <root>
+python3 <this-skill>/scripts/roles.py resolve reviewer --workspace <root> --exclude-model <builder-model> --exclude-family <builder-family>
 ```
 
 Use resolution JSON `target.harness`, `target.model`, and optional `target.effort`
@@ -61,11 +61,12 @@ If unavailable, pause and reconcile configuration; never bypass an explicit targ
 list. Check `unverified` runtime support before dispatch, and verify actual model
 access locally. No network/model entitlement is inferred from PATH presence.
 
-`adapter.py` resolves its four phase roles dynamically through the sibling
-`ageroot-roles/scripts/roles.py`. Reviewer resolution excludes Builder's
-model and family. Its dry-run JSON includes assigned harness/model/effort and
-the full resolution evidence; unavailable roles block apply/execute. Keep Reviewer
-in an isolated read-only worker context.
+Pass `--scenario auto` or `--scenario plan` to the adapter when selected.
+The dry run derives task IDs, role instances, dependencies, and gates from the
+lifecycle map. Parallel Reviewer instances share a predecessor. Use preflight
+evidence to verify runtime access before dispatch. Follow the scenario's
+isolation and escalation rules. `--apply` creates the Run after recorded Start
+approval. The Coordinator creates Tasks and Dispatches using the resulting plan.
 
 When launching Orca workers, inspect the installed runtime's version-matched
 orchestration guide and pass the resolved harness/model using supported

@@ -1,8 +1,12 @@
 # Extraction of orchestration and role routing into dedicated skills
 
-**Status:** accepted
+**Status:** accepted, packaging revised
+
+**Packaging update.** The single `ageroot-orchestrate` skill now bundles `scripts/roles.py` and loads `roles.md` on demand. This supersedes the separate skill and component paths below. Routing and lifecycle contracts remain unchanged.
 
 Ageroot extracts neutral task lifecycle orchestration and local model-role binding into two dedicated first-party skills: `skills/ageroot-orchestrate/` and `skills/ageroot-roles/`.
+
+The lifecycle and execution decisions are updated by [ADR-0007](0007-declarative-orchestration.md).
 
 ## Context
 
@@ -114,3 +118,15 @@ roles:
   - Update `scripts/sync-orchestration-package.py` and `scripts/test.sh` to validate the new skill source paths.
   - Update `packages/ageroot_core/tests/test_distribution.py` and `distribution/service.py` to recognize new skill paths and retired component names.
   - Update `ageroot.state.yaml` during standard state migration.
+
+## Design note — specialized review (deferred)
+
+An alternative to two independent full reviews in `auto` is to split review by scope.
+
+| Reviewer | Scope |
+|---|---|
+| Correctness | Behavior, edge cases, failure handling |
+| Architecture | Component boundaries, coupling, maintainability |
+| Verification | Acceptance criteria, test coverage, regressions |
+
+Specialization reduces duplicate reading but loses the second independent check within each scope. Keep it as a future option. Both reviewers in the proposed `auto` flow assess the entire change independently.

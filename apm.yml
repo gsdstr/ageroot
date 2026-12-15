@@ -7,7 +7,6 @@ dependencies:
     # First-party monorepo skills (local dev)
     - ./skills/ageroot
     - ./skills/ageroot-orchestrate
-    - ./skills/ageroot-roles
     - ./skills/plan-proposals
     - ./skills/memory-manager
     - ./skills/memory-maintenance

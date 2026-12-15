@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
+from itertools import combinations, product
 import json
 import os
 from pathlib import Path
@@ -11,22 +13,23 @@ import shutil
 import sys
 import tempfile
 
+
+
 ROLES = ('coordinator', 'researcher', 'author', 'builder', 'reviewer', 'integrator')
-HARNESSES = ('agy', 'codex', 'claude', 'orca', 'hermes')
+HARNESSES = ('agy', 'codex', 'claude', 'opencode', 'omp', 'pi', 'hermes')
 # Defaults are preferences, not claims of subscription/model availability.
 DEFAULT_MODELS = {
     'agy': 'gemini-4-hydrogen',
     'codex': 'gpt-5.6-sol',
     'claude': 'claude-sonnet-4-6',
-    'orca': 'default',
     'hermes': 'default',
 }
 DEFAULTS = {
     role: {'targets': [
         {'harness': harness, 'model': DEFAULT_MODELS[harness]}
-        for harness in (('codex', 'claude', 'agy', 'orca', 'hermes')
+        for harness in (('codex', 'claude', 'agy', 'hermes')
                         if role in ('author', 'reviewer', 'integrator')
-                        else HARNESSES)
+                        else tuple(DEFAULT_MODELS))
     ]}
     for role in ROLES
 }
@@ -239,7 +242,7 @@ def model_family(model: str) -> str:
 
 
 def readiness(target: dict) -> str:
-    if shutil.which(target['harness']) is None:
+    if target['harness'] == 'orca' or shutil.which(target['harness']) is None:
         return 'missing'
     # Binary presence verifies a known invocation surface only. Model access is
     # deliberately unverified offline (no provider/auth/network probe).
@@ -268,6 +271,124 @@ def resolve(role: str, active: dict, exclude_models=(), exclude_families=()) -> 
                       readiness=state, family=family)
         return result
     result['reason'] = 'disabled' if not config['targets'] else 'targets-exhausted'
+    return result
+
+
+ROUTED_HARNESSES = {'opencode', 'omp', 'pi'}
+ROUTES = {'auto', 'code', 'plan'}
+PREFERRED_ROUTE = {'researcher': 'auto', 'author': 'plan', 'builder': 'code', 'integrator': 'code'}
+
+
+def routed(target):
+    return target['harness'] in ROUTED_HARNESSES and target['model'] in ROUTES
+
+
+@lru_cache(maxsize=1)
+def host_binaries():
+    return {harness: shutil.which(harness) for harness in HARNESSES}
+
+
+def discover(active):
+    return {
+        harness: {'binary': path, 'declared_routes': sorted({
+            target['model'] for config in active.values() for target in config['targets']
+            if target['harness'] == harness and routed(target)
+        }), 'route_access': 'unverified'}
+        for harness, path in host_binaries().items()
+    }
+
+
+def candidates(role, active, prefer_route=False):
+    config = active[role]
+    result = []
+    seen = set()
+    for index, target in enumerate(config['targets']):
+        key = target['harness'], target['model']
+        state = readiness(target)
+        if key in seen or state == 'missing' or (role == 'coordinator' and routed(target)):
+            continue
+        seen.add(key)
+        result.append(dict(role=role, status='resolved', layer=config['layer'],
+                           target=target, candidate_index=index, readiness=state,
+                           family=model_family(target['model']), routed=routed(target)))
+    if prefer_route and role in PREFERRED_ROUTE:
+        result.sort(key=lambda item: not (item['routed'] and
+                    item['target']['model'] == PREFERRED_ROUTE[role]))
+    return result
+
+
+def review_compatible(builder, reviewer, practical):
+    families = builder['family'], reviewer['family']
+    if 'unknown' not in families:
+        return families[0] != families[1]
+    return practical and all(item['family'] != 'unknown' or item['routed']
+                             for item in (builder, reviewer))
+
+
+def review_assignment(builders, reviewers, count, practical):
+    options = []
+    for builder, panel in product(builders, combinations(reviewers, count)):
+        if not all(review_compatible(builder, reviewer, practical) for reviewer in panel):
+            continue
+        explicit = [reviewer for reviewer in panel if not reviewer['routed']]
+        if not explicit:
+            continue
+        panel = tuple(explicit + [reviewer for reviewer in panel if reviewer['routed']])
+        group = (builder, *panel)
+        families = {item['family'] for item in group} - {'unknown'}
+        harnesses = {item['target']['harness'] for item in group}
+        score = (-len(families), -len(harnesses)) if practical else (0, 0)
+        options.append((score, builder, panel))
+    return min(options, key=lambda option: option[0], default=None)
+
+
+def preflight(lifecycle, name, active, source=None, details=False):
+    scenario = lifecycle['scenarios'][name]
+    phases = lifecycle['phases']
+    roles = dict.fromkeys(role for phase in scenario['phases'] for role in phases[phase]['work_order'])
+    roles.update(dict.fromkeys(scenario.get('standalone_roles', [])))
+    practical = scenario['review_policy'] == 'practical'
+    instances = scenario['instances']
+    choices = {role: candidates(role, active, practical) for role in roles}
+    assignments = {role: options[:instances.get(role, 1)] for role, options in choices.items()}
+    reasons = {}
+    if 'reviewer' in roles:
+        count = instances.get('reviewer', 1)
+        builders = choices.get('builder', [source] if source else [])
+        selection = review_assignment(builders, choices['reviewer'], count, practical)
+        if selection:
+            _, builder, panel = selection
+            if 'builder' in roles:
+                assignments['builder'] = [builder]
+            assignments['reviewer'] = list(panel)
+        else:
+            assignments['reviewer'] = []
+            reasons['reviewer'] = ('builder-provenance-required' if 'builder' not in roles and source is None
+                                   else 'builder-unavailable-for-independence' if not builders
+                                   else 'builder-family-unverified' if all(
+                                       b['family'] == 'unknown' and not (practical and b['routed']) for b in builders)
+                                   else 'no-compatible-review-panel')
+    for role in roles:
+        if len(assignments[role]) < instances.get(role, 1):
+            reasons.setdefault(role, 'disabled' if not active[role]['targets'] else 'targets-exhausted')
+    minimum = {phase: sum(instances.get(role, 1) for role in phases[phase]['work_order'])
+               for phase in scenario['phases']}
+    if any(turns > phases[phase]['budget_slice']['agent_turns'] for phase, turns in minimum.items()):
+        reasons['budget'] = 'minimum-turns-exceed-phase-budget'
+    if sum(minimum.values()) > lifecycle['budget_limits']['agent_turns']:
+        reasons['budget'] = 'minimum-turns-exceed-total-budget'
+    evidence = [item for role in ('builder', 'reviewer') for item in assignments.get(role, [])]
+    result = dict(version=1, scenario=name, status='blocked' if reasons else 'ready',
+                  assignments=assignments, minimum_phase_turns=minimum,
+                  independence=('unverified' if any(item['family'] == 'unknown' for item in evidence)
+                                else 'verified-families') if 'reviewer' in roles and not reasons else None,
+                  runtime='unverified')
+    if reasons:
+        result['reasons'] = reasons
+    if details or reasons:
+        result['candidates'] = {role: {'layer': active[role]['layer'], 'targets': [
+            dict(target=target, readiness=readiness(target), family=model_family(target['model']))
+            for target in active[role]['targets']]} for role in roles}
     return result
 
 
@@ -335,6 +456,12 @@ def main(argv=None) -> int:
     route.add_argument('role', choices=ROLES)
     route.add_argument('--exclude-model', action='append', default=[])
     route.add_argument('--exclude-family', action='append', default=[])
+    commands.add_parser('discover', parents=[common])
+    check = commands.add_parser('preflight', parents=[common])
+    check.add_argument('--scenario', default='auto')
+    check.add_argument('--details', action='store_true')
+    check.add_argument('--builder-model')
+    check.add_argument('--builder-harness')
     configure = commands.add_parser('setup', parents=[common])
     scope = configure.add_mutually_exclusive_group()
     for name in ('local', 'team', 'global'):
@@ -352,6 +479,21 @@ def main(argv=None) -> int:
             active = load_roles(workspace)
             if args.command == 'resolve':
                 print(json.dumps(resolve(args.role, active, args.exclude_model, args.exclude_family), indent=2))
+            elif args.command == 'discover':
+                print(json.dumps({'version': 1, 'harnesses': discover(active)}))
+            elif args.command == 'preflight':
+                source = None
+                if bool(args.builder_model) != bool(args.builder_harness):
+                    parser.error('provide both --builder-model and --builder-harness')
+                if args.builder_model:
+                    target = dict(model=args.builder_model, harness=args.builder_harness)
+                    source = dict(target=target, family=model_family(args.builder_model), routed=routed(target))
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                from validate import load_lifecycle
+                lifecycle = load_lifecycle()
+                if args.scenario not in lifecycle['scenarios']:
+                    parser.error(f'unknown scenario: {args.scenario}')
+                print(json.dumps(preflight(lifecycle, args.scenario, active, source, args.details)))
             elif args.format == 'json' or args.json:
                 print(json.dumps({'version': 1, 'roles': active}, indent=2))
             else:
@@ -363,7 +505,7 @@ def main(argv=None) -> int:
                     )
                     print(f'{role:<14} {config["layer"]:<8} {targets or "disabled"}')
         return 0
-    except (ConfigError, OSError, EOFError) as error:
+    except (ValueError, KeyError, OSError, EOFError) as error:
         print(json.dumps({'version': 1, 'status': 'error', 'error': str(error)}), file=sys.stderr)
         return 2
 

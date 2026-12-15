@@ -49,7 +49,7 @@ Any harness can mount these shared skills and protocols (Claude Code, Cursor, Wi
   `.planning/<plan-id>/orca/`.
 - Owner selects `mode: orca` or `mode: neutral` in a request; explicit request
   mode overrides this default.
-- Use `/ageroot-orchestrate` and `/ageroot-roles`. Read
+- Use `/ageroot-orchestrate`. Read
   `.agents/skills/ageroot-orchestrate/orca/RUNBOOK.md` before using Orca mode. Do not invoke
   Orca for a neutral task.
 

@@ -7,20 +7,43 @@ from pathlib import Path
 import subprocess
 import sys
 
-PHASES = ["intake", "research-planning", "implementation", "review-integration"]
+SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
+sys.path.insert(0, str(SCRIPTS))
+from validate import load_lifecycle
 
-PHASE_ROLES = dict(zip(PHASES, ('coordinator', 'researcher', 'builder', 'reviewer')))
-ROLES_SCRIPT = Path(__file__).resolve().parents[2] / 'ageroot-roles/scripts/roles.py'
 
-
-def resolve_role(role, workspace, builder=None):
-    command = [sys.executable, str(ROLES_SCRIPT), 'resolve', role]
-    if workspace is not None:
-        command.extend(['--workspace', str(workspace)])
-    if role == 'reviewer' and builder and builder['status'] == 'resolved':
-        command.extend(['--exclude-model', builder['target']['model'],
-                        '--exclude-family', builder['family']])
-    return json.loads(subprocess.check_output(command, text=True))
+def task_plan(lifecycle, scenario, routing):
+    tasks = []
+    preceding = []
+    groups = [(phase, lifecycle['phases'][phase]['work_order']) for phase in scenario['phases']]
+    if scenario.get('standalone_roles'):
+        groups.append(('standalone-review', scenario['standalone_roles']))
+    for phase, roles in groups:
+        for role in roles:
+            stage = []
+            for index in range(scenario['instances'].get(role, 1)):
+                assignment = routing['assignments'][role]
+                resolution = assignment[index] if index < len(assignment) else {
+                    'status': 'unavailable', 'reason': routing['reasons'][role]
+                }
+                target = resolution.get('target', {})
+                harness = target.get('harness')
+                task_id = f'{phase}/{role}/{index + 1}'
+                tasks.append({
+                    'id': task_id,
+                    'phase': phase,
+                    'role': role.title(),
+                    'instance': index + 1,
+                    'assigned_harness': harness,
+                    'assigned_agent': 'antigravity' if harness == 'agy' else harness,
+                    'assigned_model': target.get('model'),
+                    'assigned_effort': target.get('effort'),
+                    'resolution': resolution,
+                    'depends_on': preceding,
+                })
+                stage.append(task_id)
+            preceding = stage
+    return tasks
 
 
 def main() -> int:
@@ -32,7 +55,14 @@ def main() -> int:
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--start-approved", action="store_true")
     parser.add_argument("--workspace", "--root", type=Path)
+    lifecycle = load_lifecycle()
+    parser.add_argument('--scenario', choices=list(lifecycle['scenarios']), default='standard')
+    parser.add_argument('--builder-model')
+    parser.add_argument('--builder-harness')
     args = parser.parse_args()
+    scenario = lifecycle['scenarios'][args.scenario]
+    if args.scenario == 'roles':
+        parser.error('use roles.py for role configuration')
     if args.mode != "orca":
         parser.error("adapter requires --mode orca")
     if args.execute and not args.start_approved:
@@ -50,45 +80,31 @@ def main() -> int:
         "900000",
         "--json",
     ]
-    tasks = []
-    builder = None
-    for index, phase in enumerate(PHASES):
-        role = PHASE_ROLES[phase]
-        try:
-            resolution = resolve_role(role, args.workspace, builder)
-        except (OSError, subprocess.CalledProcessError, ValueError) as error:
-            parser.error(f'role resolution failed for {role}: {error}')
-        if role == 'builder':
-            builder = resolution
-        if role == 'reviewer':
-            reason = None
-            if not builder or builder['status'] != 'resolved':
-                reason = 'builder-unavailable-for-independence'
-            elif builder['family'] == 'unknown':
-                reason = 'builder-family-unverified'
-            if reason:
-                resolution.update(status='unavailable', target=None, candidate_index=None, reason=reason)
-        target = resolution.get('target') or {}
-        harness = target.get('harness')
-        tasks.append({
-            'phase': phase,
-            'role': role.title(),
-            'assigned_harness': harness,
-            'assigned_agent': 'antigravity' if harness == 'agy' else harness,
-            'assigned_model': target.get('model'),
-            'assigned_effort': target.get('effort'),
-            'resolution': resolution,
-            'depends_on': PHASES[index - 1:index],
-        })
-    blocked = any(task['resolution']['status'] != 'resolved' for task in tasks)
+    command = [sys.executable, str(SCRIPTS / 'roles.py'), 'preflight', '--scenario', args.scenario]
+    for field in ('workspace', 'builder_model', 'builder_harness'):
+        value = getattr(args, field)
+        if value is not None:
+            command.extend(['--' + field.replace('_', '-'), str(value)])
+    try:
+        routing = json.loads(subprocess.check_output(command, text=True))
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        parser.error(f'preflight failed: {error}')
+    tasks = task_plan(lifecycle, scenario, routing)
+    blocked = routing['status'] == 'blocked'
     if blocked and (args.apply or args.execute):
         parser.error('role routing unavailable; inspect dry-run resolution traces before dispatch')
+    if args.apply and 'intake' in scenario['phases'] and not args.start_approved:
+        parser.error("--apply requires recorded Owner Start approval")
     plan = {
         "mode": "execute-plan" if args.execute else "apply" if args.apply else "dry-run",
         "run": {"owner_task": args.plan_id},
         "tasks": tasks,
         "routing_status": "unavailable" if blocked else "resolved",
-        "decision_tasks": ["Start", "Plan-to-Build", "Final Acceptance"],
+        "decision_tasks": [gate["name"] for gate in lifecycle["owner_gates"]
+                           if gate["phase"] in scenario["phases"]],
+        "scenario": args.scenario,
+        "delegated_owner": scenario["delegated_owner"],
+        "preflight": routing,
         "audit": {"run_map": f"{audit}/run-map.json", "decision_packets": f"{audit}/decision-packets/"},
         "coordinator_wait_loop": wait_loop_command,
         "orca_calls": [] if not args.apply else commands,

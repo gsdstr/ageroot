@@ -11,7 +11,6 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = {"Owner", "Coordinator", "Researcher", "Author", "Builder", "Reviewer", "Integrator"}
-PHASE_IDS = ("intake", "research-planning", "implementation", "review-integration")
 PHASE_FIELDS = {
     "metadata",
     "participating_roles",
@@ -21,7 +20,7 @@ PHASE_FIELDS = {
     "budget_slice",
     "escalation_gates",
 }
-BUDGET_LIMITS = {"iterations": 12, "agent_turns": 30, "model_capability_units": 100, "wall_clock_minutes": 120}
+BUDGET_DIMENSIONS = {"iterations", "agent_turns", "model_capability_units", "wall_clock_minutes"}
 REQUIRED_ARTIFACTS = {"task-brief", "task-spec", "implementation-manifest", "release-packet", "change-request"}
 
 
@@ -41,26 +40,12 @@ def load_json_yaml(path: Path) -> dict[str, Any]:
 
 
 def validate_manifest(manifest: dict[str, Any]) -> None:
-    required = {"version", "templates", "lifecycle_map", "handoff_schema"}
+    required = {"version", "lifecycle_map", "handoff_schema"}
     missing = required - manifest.keys()
     if missing:
         raise ValidationError(f"manifest missing: {', '.join(sorted(missing))}")
     if manifest["version"] != "1.0.0":
         raise ValidationError("manifest version must be 1.0.0")
-    templates = manifest["templates"]
-    if not isinstance(templates, list):
-        raise ValidationError("manifest templates must be an array")
-    ids = set()
-    for template in templates:
-        if not isinstance(template, dict) or set(template) != {"id", "path", "schema"}:
-            raise ValidationError("each manifest template needs only id, path, and schema")
-        if template["id"] not in PHASE_IDS:
-            raise ValidationError(f"unknown template id: {template['id']}")
-        if template["schema"] != "schemas/phase-template.schema.json":
-            raise ValidationError("phase template must use phase-template.schema.json")
-        ids.add(template["id"])
-    if ids != set(PHASE_IDS):
-        raise ValidationError("manifest must declare every canonical phase exactly once")
     if manifest["handoff_schema"] != "schemas/handoff.schema.json":
         raise ValidationError("manifest handoff_schema must reference handoff.schema.json")
     for schema in (
@@ -83,11 +68,9 @@ def validate_phase(phase: dict[str, Any]) -> None:
     metadata = phase["metadata"]
     if not isinstance(metadata, dict) or {"id", "phase_index", "name", "summary"} - metadata.keys():
         raise ValidationError("phase metadata must include id, phase_index, name, summary")
-    if metadata["id"] not in PHASE_IDS:
-        raise ValidationError(f"unknown phase id: {metadata['id']}")
     if not isinstance(phase["handoff_artifacts"], list):
         raise ValidationError("phase handoff_artifacts must be an array")
-    if set(phase["budget_slice"]) != set(BUDGET_LIMITS):
+    if set(phase["budget_slice"]) != BUDGET_DIMENSIONS:
         raise ValidationError("phase budget_slice must declare every budget dimension")
     if any(not isinstance(value, int) or value < 0 for value in phase["budget_slice"].values()):
         raise ValidationError("phase budget_slice values must be non-negative integers")
@@ -104,19 +87,29 @@ def validate_handoff(handoff: dict[str, Any], source_roles: set[str], target_rol
         raise ValidationError("handoff consumer_role is absent from target phase")
 
 
-def validate_budget(phases: dict[str, dict[str, Any]]) -> None:
-    totals = {dimension: sum(phase["budget_slice"][dimension] for phase in phases.values()) for dimension in BUDGET_LIMITS}
-    for dimension, limit in BUDGET_LIMITS.items():
+def validate_budget(phases: dict[str, dict[str, Any]], limits=None) -> None:
+    limits = load_lifecycle()["budget_limits"] if limits is None else limits
+    totals = {dimension: sum(phase["budget_slice"][dimension] for phase in phases.values()) for dimension in limits}
+    for dimension, limit in limits.items():
         if totals[dimension] > limit:
             raise ValidationError(f"budget slices exceed {dimension} limit")
 
 
 def validate_lifecycle(lifecycle: dict[str, Any]) -> None:
-    if lifecycle.get("phase_order") != list(PHASE_IDS):
-        raise ValidationError("lifecycle phase_order must match canonical order")
+    order = lifecycle["phase_order"]
+    if not order or len(order) != len(set(order)) or set(order) != set(lifecycle["phases"]):
+        raise ValidationError("phase_order must list each declared phase once")
     gate_names = {gate.get("name") for gate in lifecycle.get("owner_gates", []) if isinstance(gate, dict)}
     if {"Start", "Plan-to-Build", "Final Acceptance"} - gate_names:
         raise ValidationError("lifecycle is missing a required Owner gate")
+    if any(gate["phase"] not in order or gate["timing"] not in {"before", "after"}
+           for gate in lifecycle["owner_gates"]):
+        raise ValidationError("invalid Owner gate placement")
+    limits = lifecycle["budget_limits"]
+    if set(limits) != BUDGET_DIMENSIONS or any(type(limit) is not int or limit < 0 for limit in limits.values()):
+        raise ValidationError("invalid lifecycle budget limits")
+    if type(lifecycle["rework_limit"]) is not int or lifecycle["rework_limit"] < 0:
+        raise ValidationError("invalid lifecycle rework limit")
     if not lifecycle.get("loopbacks"):
         raise ValidationError("lifecycle must declare loopbacks")
 
@@ -145,24 +138,41 @@ def load_frontmatter(path: Path) -> dict[str, Any]:
     return value
 
 
+def load_lifecycle() -> dict[str, Any]:
+    manifest = load_json_yaml(ROOT / "manifest.yaml")
+    return load_frontmatter(ROOT / manifest["lifecycle_map"]["path"])
+
+
 def validate_package() -> None:
     manifest = load_json_yaml(ROOT / "manifest.yaml")
     validate_manifest(manifest)
-    phases: dict[str, dict[str, Any]] = {}
-    for template in manifest["templates"]:
-        path = ROOT / template["path"]
-        if not path.is_file():
-            raise ValidationError(f"manifest phase is missing: {template['path']}")
-        phase = load_frontmatter(path)
+    lifecycle = load_lifecycle()
+    validate_lifecycle(lifecycle)
+    phases = lifecycle["phases"]
+    for index, phase_id in enumerate(lifecycle["phase_order"], 1):
+        phase = phases[phase_id]
         validate_phase(phase)
-        phase_id = phase["metadata"]["id"]
-        if phase_id != template["id"]:
-            raise ValidationError(f"{path}: metadata id does not match manifest")
-        phases[phase_id] = phase
-    if set(phases) != set(PHASE_IDS):
-        raise ValidationError("package must contain every canonical phase")
+        if phase["metadata"]["id"] != phase_id or phase["metadata"]["phase_index"] != index:
+            raise ValidationError(f"phase metadata disagrees with phase_order: {phase_id}")
+        if not (ROOT / phase["instructions"]).is_file():
+            raise ValidationError(f"missing instructions for {phase_id}")
+        expected = {role.lower() for role in phase["participating_roles"]} - {"owner", "coordinator"}
+        workers = phase["work_order"]
+        if set(workers) - {"coordinator"} != expected or len(workers) != len(set(workers)):
+            raise ValidationError(f"invalid work order for {phase_id}")
+    for name, scenario in lifecycle["scenarios"].items():
+        order = scenario["phases"]
+        if order != [phase for phase in lifecycle["phase_order"] if phase in order]:
+            raise ValidationError(f"invalid phase order for {name}")
+        if any(role.title() not in ROLES - {"Owner"} or type(count) is not int or count < 1
+               for role, count in scenario["instances"].items()):
+            raise ValidationError(f"invalid role instances for {name}")
+    auto = lifecycle["scenarios"]["auto"]
+    if (auto["instances"].get("reviewer") != 2 or not auto["delegated_owner"]
+            or auto["review_policy"] != "practical" or auto["phases"] != lifecycle["phase_order"]):
+        raise ValidationError("auto requires delegated Owner and two reviewers")
     validate_reviewer_independence(phases["implementation"])
-    validate_budget(phases)
+    validate_budget(phases, lifecycle["budget_limits"])
     artifacts = set()
     for phase in phases.values():
         for handoff in phase["handoff_artifacts"]:
@@ -171,12 +181,11 @@ def validate_package() -> None:
             if source is None or target is None:
                 raise ValidationError("handoff references an unknown phase")
             validate_handoff(handoff, set(source["participating_roles"]), set(target["participating_roles"]))
+            if handoff["from_phase"] != phase["metadata"]["id"] or handoff["id"] in artifacts:
+                raise ValidationError("handoff must occur once in its producer phase")
             artifacts.add(handoff["id"])
     if artifacts != REQUIRED_ARTIFACTS:
         raise ValidationError("package must declare exactly the five canonical handoff artifacts")
-    lifecycle_path = ROOT / manifest["lifecycle_map"]["path"]
-    lifecycle = load_frontmatter(lifecycle_path)
-    validate_lifecycle(lifecycle)
 
 
 def schema_smoke_test() -> None:

@@ -41,7 +41,7 @@ class ValidationTests(unittest.TestCase):
             )
 
     def test_excessive_budget_is_rejected(self):
-        phase = validate.load_frontmatter(validate.ROOT / "phases" / "01-intake.md")
+        phase = validate.load_lifecycle()["phases"]["intake"]
         phase["budget_slice"]["agent_turns"] = 31
         with self.assertRaisesRegex(validate.ValidationError, "budget slices exceed"):
             validate.validate_budget({"intake": phase})
@@ -53,7 +53,7 @@ class ValidationTests(unittest.TestCase):
             validate.validate_lifecycle(lifecycle)
 
     def test_self_review_policy_is_enforced(self):
-        phase = validate.load_frontmatter(validate.ROOT / "phases" / "03-implementation.md")
+        phase = validate.load_lifecycle()["phases"]["implementation"]
         phase["exit_criteria"]["reviewer_independence"] = False
         with self.assertRaisesRegex(validate.ValidationError, "reviewer independence"):
             validate.validate_reviewer_independence(phase)

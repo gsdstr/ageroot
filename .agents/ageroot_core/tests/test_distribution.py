@@ -27,8 +27,10 @@ class DistributionModuleTests(unittest.TestCase):
         self.assertIn(".agents/AGENTS.md", renders)
         self.assertIn(".agents/skills/ageroot-orchestrate/manifest.yaml", renders)
         self.assertIn(".agents/skills/ageroot-orchestrate/orca/adapter.py", renders)
-        self.assertIn(".agents/skills/ageroot-roles/scripts/roles.py", renders)
+        self.assertIn(".agents/skills/ageroot-orchestrate/scripts/roles.py", renders)
         self.assertIn(".agents/.gitignore", renders)
+        self.assertIn(".agents/skills/ageroot-orchestrate/roles.md", renders)
+        self.assertNotIn("ageroot-roles", get_default_components())
         self.assertNotIn("orchestration", get_default_components())
         self.assertNotIn("orca_adapter", get_default_components())
         self.assertFalse(any(p.startswith(".agents/orchestration/") for p in renders))
@@ -40,7 +42,7 @@ class DistributionModuleTests(unittest.TestCase):
             self.assertFalse(entry["path"].endswith("/"))
 
     def test_opt_in_memory_component(self):
-        renders, _ = collect_payload(self.repo_root, selected_components=["core", "ageroot-orchestrate", "ageroot-roles", "memory"])
+        renders, _ = collect_payload(self.repo_root, selected_components=["core", "ageroot-orchestrate", "memory"])
         self.assertIn(".agents/skills/memory-manager/SKILL.md", renders)
         self.assertIn(".agents/skills/memory-maintenance/SKILL.md", renders)
 
@@ -150,7 +152,7 @@ class DistributionModuleTests(unittest.TestCase):
         self.assertTrue(outcome.success, outcome.error)
         state = SimpleYamlHelper.parse((target / ".agents/ageroot.state.yaml").read_text())
         paths = {entry["path"] for entry in state["managed_files"]}
-        self.assertIn(".agents/skills/ageroot-roles/scripts/roles.py", paths)
+        self.assertIn(".agents/skills/ageroot-orchestrate/scripts/roles.py", paths)
         self.assertIn(".agents/skills/ageroot-orchestrate/orca/adapter.py", paths)
         self.assertIn(".agents/.gitignore", paths)
         self.assertIn("roles.local.yaml", (target / ".agents/.gitignore").read_text())
