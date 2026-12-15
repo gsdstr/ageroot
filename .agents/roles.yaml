@@ -5,29 +5,35 @@ roles:
       - harness: agy
         model: gemini-4-hydrogen
         effort: high
-      - harness: opencode
-        model: omni/antigravity/gemini-4-hydrogen-sonar
-        effort: high
       - harness: hermes
         model: antigravity/gemini-4-hydrogen-sonar
         effort: high
       - harness: codex
         model: gpt-6.2-sol
         effort: high
+      - harness: omp
+        model: lead
+      - harness: opencode
+        model: bifrost/lead
+      - harness: pi
+        model: lead
   researcher:
     targets:
       - harness: agy
         model: gemini-4-hydrogen
         effort: high
-      - harness: opencode
-        model: omni/antigravity/gemini-4-hydrogen-sonar
-        effort: high
       - harness: hermes
         model: antigravity/gemini-4-hydrogen-sonar
         effort: high
       - harness: codex
         model: gpt-6.2-sol
         effort: high
+      - harness: opencode
+        model: bifrost/auto
+      - harness: omp
+        model: auto
+      - harness: pi
+        model: auto
   author:
     targets:
       - harness: codex
@@ -37,19 +43,25 @@ roles:
         model: gemini-4-hydrogen
         effort: high
       - harness: opencode
-        model: omni/antigravity/gemini-4-hydrogen-sonar
-        effort: high
+        model: bifrost/plan
+      - harness: omp
+        model: plan
+      - harness: pi
+        model: plan
   builder:
     targets:
+      - harness: omp
+        model: code
+      - harness: opencode
+        model: bifrost/code
       - harness: agy
         model: gemini-4-hydrogen
         effort: high
       - harness: codex
         model: gpt-6.2-sol
         effort: high
-      - harness: opencode
-        model: omni/antigravity/gemini-4-hydrogen-sonar
-        effort: high
+      - harness: pi
+        model: code
   reviewer:
     targets:
       - harness: codex
@@ -61,6 +73,12 @@ roles:
       - harness: agy
         model: gemini-4-hydrogen
         effort: high
+      - harness: opencode
+        model: bifrost/auto
+      - harness: omp
+        model: auto
+      - harness: pi
+        model: auto
   integrator:
     targets:
       - harness: agy
@@ -70,5 +88,8 @@ roles:
         model: gpt-6.2-sol
         effort: high
       - harness: opencode
-        model: omni/antigravity/gemini-4-hydrogen-sonar
-        effort: high
+        model: bifrost/code
+      - harness: omp
+        model: code
+      - harness: pi
+        model: code

@@ -12,7 +12,7 @@ Select the first argument after `/ageroot-orchestrate`. Default to `standard` an
 
 ## Start
 
-1. Record objective, scope, acceptance evidence, authority, budget, and mode in `.planning/<plan-id>/`. In `auto`, the invoking agent acts as Delegated Owner and assigns a separate Explicit Coordinator. The human retains scope and architecture changes, budget increases, and permissions outside the brief.
+1. Record objective, scope, acceptance evidence, authority, budget, and mode in `.planning/<plan-id>/`. In `auto`, the invoking agent acts as Delegated Owner and assigns a separate Coordinator using an Explicit target when eligible, with `lead` as fallback. The human retains scope and architecture changes, budget increases, and permissions outside the brief.
 2. Read the selected scenario in `lifecycle-map.md`. Validate with `python3 scripts/validate.py --package`. Run `python3 scripts/roles.py preflight --scenario <name> --workspace <root>`. In standalone `review`, supply the Builder's model and harness with `--builder-model` and `--builder-harness`. Ask for provenance if absent. Use `--details` for candidate diagnostics.
 3. Resolve blocked preflight with the Owner. Check actual runtime, model access, and isolation before each dispatch. Candidate traversal ends once execution starts. Reconcile usage and partial artifacts before replacing an executor. Keep Builder provenance from the actual run, including known routed families.
 

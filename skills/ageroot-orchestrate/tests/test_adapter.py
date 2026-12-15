@@ -93,7 +93,7 @@ roles:
         binary.write_text('#!/bin/sh\nexit 0\n')
         binary.chmod(0o755)
         path = self.root / '.agents/roles.yaml'
-        path.write_text(path.read_text() + '      - harness: opencode\n        model: auto\n')
+        path.write_text(path.read_text() + '      - harness: opencode\n        model: bifrost/auto\n')
         result = self.run_adapter('--scenario', 'auto')
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads(result.stdout)
@@ -101,12 +101,44 @@ roles:
         self.assertEqual(plan['preflight']['independence'], 'unverified')
         tasks = [task for task in plan['tasks'] if task['phase'] == 'implementation']
         self.assertEqual([task['role'] for task in tasks], ['Builder', 'Reviewer', 'Reviewer'])
-        self.assertEqual([task['assigned_model'] for task in tasks[1:]], ['claude-review', 'auto'])
+        self.assertEqual([task['assigned_model'] for task in tasks[1:]], ['claude-review', 'bifrost/auto'])
         self.assertEqual(tasks[1]['depends_on'], [tasks[0]['id']])
         self.assertEqual(tasks[1]['depends_on'], tasks[2]['depends_on'])
         self.assertNotEqual(tasks[1]['id'], tasks[2]['id'])
         self.assertIn('Author', {task['role'] for task in plan['tasks']})
         self.assertIn('Integrator', {task['role'] for task in plan['tasks']})
+
+    def test_auto_honors_builder_route_before_explicit_model(self):
+        binary = self.root / 'bin/omp'
+        binary.write_text('#!/bin/sh\nexit 0\n')
+        binary.chmod(0o755)
+        path = self.root / '.agents/roles.yaml'
+        path.write_text(path.read_text().replace(
+            '  builder:\n    targets:\n',
+            '  builder:\n    targets:\n      - harness: omp\n        model: code\n',
+        ))
+        plan = json.loads(self.run_adapter('--scenario', 'auto').stdout)
+        self.assertEqual(plan['routing_status'], 'resolved')
+        self.assertEqual(plan['preflight']['independence'], 'unverified')
+        builder = next(task for task in plan['tasks'] if task['role'] == 'Builder')
+        self.assertEqual((builder['assigned_harness'], builder['assigned_model']), ('omp', 'code'))
+
+    def test_coordinator_prefers_explicit_and_can_fall_back_to_lead(self):
+        binary = self.root / 'bin/omp'
+        binary.write_text('#!/bin/sh\nexit 0\n')
+        binary.chmod(0o755)
+        path = self.root / '.agents/roles.yaml'
+        original = path.read_text().replace(
+            '  coordinator:\n    targets:\n',
+            '  coordinator:\n    targets:\n      - harness: omp\n        model: lead\n',
+        )
+        path.write_text(original)
+        plan = json.loads(self.run_adapter('--scenario', 'plan').stdout)
+        self.assertEqual(plan['tasks'][0]['assigned_model'], 'gpt-test')
+        path.write_text(original.replace('harness: codex\n        model: gpt-test',
+                                         'harness: missing\n        model: gpt-test'))
+        plan = json.loads(self.run_adapter('--scenario', 'plan').stdout)
+        self.assertEqual(plan['tasks'][0]['assigned_model'], 'lead')
 
     def test_auto_blocks_without_two_eligible_reviewers(self):
         result = self.run_adapter('--scenario', 'auto')

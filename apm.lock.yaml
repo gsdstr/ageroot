@@ -61,20 +61,20 @@ dependencies:
     .agents/skills/ageroot-orchestrate/phases/02-research-planning.md: sha256:19dbf1438c87bbd15d451d3e011cf2eac32f4edce9f5aaa1c869396d05c4d0a8
     .agents/skills/ageroot-orchestrate/phases/03-implementation.md: sha256:ceede7fcbbc41c9311b8c2b4b5eba86063615de866d22fd15eb598061f29007c
     .agents/skills/ageroot-orchestrate/phases/04-review-integration.md: sha256:a4af0dea9fb4555ae388d10636d468f6c3c7e785a2e319e18901d65b68b065a9
-    .agents/skills/ageroot-orchestrate/roles.md: sha256:6213708994cba52b76c0626a06b0e9d10fb713ea8d5f56932737e85c7ce1fc84
-    .agents/skills/ageroot-orchestrate/scenarios.md: sha256:d50305116d79e24c3bc7d6b1928f97fa231ee92d633fe584a2f7b1db159852b8
+    .agents/skills/ageroot-orchestrate/roles.md: sha256:dd8a81203a3f290b65eb5753800c207c369d9004cbf0e0c3f4c4e549e048d6e8
+    .agents/skills/ageroot-orchestrate/scenarios.md: sha256:21459c50f08c5d16b096857e6d0b1625f987e5b6425193b009af4db54639cac6
     .agents/skills/ageroot-orchestrate/schemas/handoff.schema.json: sha256:bb340bebde375cf5f83d4ab6d86fc7c0eb5a2209ef47fa82948136ff47ae7eeb
     .agents/skills/ageroot-orchestrate/schemas/lifecycle-map.schema.json: sha256:1e4027f7bfdcff31213b8939a6ffa574235ca8611419dac4161b8cec15a6e618
     .agents/skills/ageroot-orchestrate/schemas/manifest.schema.json: sha256:c125daf850587acc9b57f54c842c0533b6248d091b5f271dad6d11e38625d234
     .agents/skills/ageroot-orchestrate/schemas/phase-template.schema.json: sha256:a0ab61c8e1005d2c1e975b3be078396ef1d209f0c44745f1b0289ea82aa929a0
-    .agents/skills/ageroot-orchestrate/scripts/roles.py: sha256:8fdbf610069f61bc47ca6d7e208f14e91eb0d2f4d46713eb4eec6b5eb52b0d4e
+    .agents/skills/ageroot-orchestrate/scripts/roles.py: sha256:cd137e1de2505090ae7c01f20a9ecf729f8a1d7bd40f14367ebde8e8545325ff
     .agents/skills/ageroot-orchestrate/scripts/validate.py: sha256:47cd05c575d85c680d6f366d199b6f17099f5d72259c907f234f61d95b622928
-    .agents/skills/ageroot-orchestrate/tests/test_adapter.py: sha256:5a8d781b5e17a39350e0801d2719bc8edc4bf3720430f7fba46ea31312f997d1
+    .agents/skills/ageroot-orchestrate/tests/test_adapter.py: sha256:484a7dbddfa28a1cf532d872c42a2670bb7546bcde496888e974cc3271a19e91
     .agents/skills/ageroot-orchestrate/tests/test_roles.py: sha256:d79c9e106c0c8c7eaf9c0205f05abfa03bcf46fa310409e32ec91124018a61a3
     .agents/skills/ageroot-orchestrate/tests/test_validate.py: sha256:396dd6fdd2aae8e35228d25e3b149b5a979b3b72d81c09a0d557e4ce6b6af788
   source: local
   local_path: ./skills/ageroot-orchestrate
-  content_hash: sha256:071fbaea3ca82d6786221445c8e9198f91af6f78d6a6db57ba31ed08c5fd205d
+  content_hash: sha256:376380bc5270742856e10eba636da43b2f12148c5c3a54063c63fc5c94458cbd
 - repo_url: _local/memory-maintenance
   name: memory-maintenance
   version: unknown
@@ -823,7 +823,7 @@ deployments:
   owners:
   - ./skills/ageroot-orchestrate
   active_owner: ./skills/ageroot-orchestrate
-  content_hash: sha256:6213708994cba52b76c0626a06b0e9d10fb713ea8d5f56932737e85c7ce1fc84
+  content_hash: sha256:dd8a81203a3f290b65eb5753800c207c369d9004cbf0e0c3f4c4e549e048d6e8
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot-orchestrate/scenarios.md
@@ -832,7 +832,7 @@ deployments:
   owners:
   - ./skills/ageroot-orchestrate
   active_owner: ./skills/ageroot-orchestrate
-  content_hash: sha256:d50305116d79e24c3bc7d6b1928f97fa231ee92d633fe584a2f7b1db159852b8
+  content_hash: sha256:21459c50f08c5d16b096857e6d0b1625f987e5b6425193b009af4db54639cac6
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot-orchestrate/schemas/handoff.schema.json
@@ -877,7 +877,7 @@ deployments:
   owners:
   - ./skills/ageroot-orchestrate
   active_owner: ./skills/ageroot-orchestrate
-  content_hash: sha256:8fdbf610069f61bc47ca6d7e208f14e91eb0d2f4d46713eb4eec6b5eb52b0d4e
+  content_hash: sha256:cd137e1de2505090ae7c01f20a9ecf729f8a1d7bd40f14367ebde8e8545325ff
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot-orchestrate/scripts/validate.py
@@ -895,7 +895,7 @@ deployments:
   owners:
   - ./skills/ageroot-orchestrate
   active_owner: ./skills/ageroot-orchestrate
-  content_hash: sha256:5a8d781b5e17a39350e0801d2719bc8edc4bf3720430f7fba46ea31312f997d1
+  content_hash: sha256:484a7dbddfa28a1cf532d872c42a2670bb7546bcde496888e974cc3271a19e91
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot-orchestrate/tests/test_roles.py

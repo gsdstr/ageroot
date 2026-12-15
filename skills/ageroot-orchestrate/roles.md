@@ -71,7 +71,7 @@ Token bands are relative per worker. Provider cost depends on the route and subs
 | Role | Tokens | Reasoning | Model criterion | Harness criterion |
 |---|---|---|---|---|
 | Owner | Medium | High | Resolve scope, authority, acceptance | Current agent in `auto` |
-| Coordinator | High | High | Explicit model with context for active handoffs | Assign, monitor, retain decisions |
+| Coordinator | High | High | Explicit model with context for active handoffs, `lead` fallback | Assign, monitor, retain decisions |
 | Researcher | High | Medium | Extract evidence, prefer `auto` | Search, read |
 | Author | Medium | High | Specify behavior and checks, prefer `plan` | Read, write |
 | Builder | Very high | High | Implement and debug, prefer `code` | Edit, shell, test |
@@ -79,8 +79,11 @@ Token bands are relative per worker. Provider cost depends on the route and subs
 | Integrator | Medium | Medium | Reconcile changes, prefer `code` | Git, build, test |
 
 In `roles.yaml`, declare provider aliases in the existing `model` field, such as
-`{harness: omp, model: code}` (write as block YAML). `auto`, `code`, and `plan`
-are Routed targets on OpenCode, OMP, and Pi. Place explicit fallbacks in the same
+`{harness: omp, model: code}` (write as block YAML). `auto`, `code`, `plan`, and `lead`
+are Routed targets on OpenCode, OMP, and Pi. Use provider-qualified IDs when
+required, such as `bifrost/code` for OpenCode. Coordinator prefers Explicit
+targets and uses `lead` when no Explicit candidate is locally eligible. In `auto`, Builder routes listed
+before Explicit candidates take precedence when a compatible review panel exists. Place explicit fallbacks in the same
 role list. Confirm how the host passes its alias before dispatch. A route can
 select a different model on each call. Orca supervises these harnesses.
 

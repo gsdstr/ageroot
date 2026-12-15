@@ -275,12 +275,16 @@ def resolve(role: str, active: dict, exclude_models=(), exclude_families=()) -> 
 
 
 ROUTED_HARNESSES = {'opencode', 'omp', 'pi'}
-ROUTES = {'auto', 'code', 'plan'}
+ROUTES = {'auto', 'code', 'plan', 'lead'}
 PREFERRED_ROUTE = {'researcher': 'auto', 'author': 'plan', 'builder': 'code', 'integrator': 'code'}
 
 
+def route_name(target):
+    return target['model'].rsplit('/', 1)[-1]
+
+
 def routed(target):
-    return target['harness'] in ROUTED_HARNESSES and target['model'] in ROUTES
+    return target['harness'] in ROUTED_HARNESSES and route_name(target) in ROUTES
 
 
 @lru_cache(maxsize=1)
@@ -305,15 +309,19 @@ def candidates(role, active, prefer_route=False):
     for index, target in enumerate(config['targets']):
         key = target['harness'], target['model']
         state = readiness(target)
-        if key in seen or state == 'missing' or (role == 'coordinator' and routed(target)):
+        if key in seen or state == 'missing':
+            continue
+        if role == 'coordinator' and routed(target) and route_name(target) != 'lead':
             continue
         seen.add(key)
         result.append(dict(role=role, status='resolved', layer=config['layer'],
                            target=target, candidate_index=index, readiness=state,
                            family=model_family(target['model']), routed=routed(target)))
-    if prefer_route and role in PREFERRED_ROUTE:
+    if role == 'coordinator':
+        result.sort(key=lambda item: item['routed'])
+    elif prefer_route and role in PREFERRED_ROUTE:
         result.sort(key=lambda item: not (item['routed'] and
-                    item['target']['model'] == PREFERRED_ROUTE[role]))
+                    route_name(item['target']) == PREFERRED_ROUTE[role]))
     return result
 
 
@@ -327,6 +335,8 @@ def review_compatible(builder, reviewer, practical):
 
 def review_assignment(builders, reviewers, count, practical):
     options = []
+    first_explicit = min((item['candidate_index'] for item in builders if not item['routed']
+                          and 'candidate_index' in item), default=float('inf'))
     for builder, panel in product(builders, combinations(reviewers, count)):
         if not all(review_compatible(builder, reviewer, practical) for reviewer in panel):
             continue
@@ -337,7 +347,10 @@ def review_assignment(builders, reviewers, count, practical):
         group = (builder, *panel)
         families = {item['family'] for item in group} - {'unknown'}
         harnesses = {item['target']['harness'] for item in group}
-        score = (-len(families), -len(harnesses)) if practical else (0, 0)
+        # A route placed ahead of explicit Builders expresses a preference
+        # that outweighs the optional third known family.
+        priority = builder['candidate_index'] if practical and builder['routed'] else first_explicit
+        score = (min(priority, first_explicit), -len(families), -len(harnesses)) if practical else ()
         options.append((score, builder, panel))
     return min(options, key=lambda option: option[0], default=None)
 
