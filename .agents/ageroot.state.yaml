@@ -5,16 +5,16 @@ template:
   source: local
   commit: cfe447d
 installed_at: '2026-09-03T00:00:00Z'
-rendered_at: '2026-11-23T13:17:14Z'
+rendered_at: '2026-12-14T09:39:05Z'
 managed_files:
   - path: AGENTS.md
     strategy: generated
     snapshot: .agents/snapshots/AGENTS.md
-    sha256: e69650e5f56b40fb3c12bfd40cef61330408a937aa0445a16f6ea2f9c66cdd2a
+    sha256: 7f93168342b8c0316854940ce991fb10ea56ccf08f05e0dd0b715d2be7f7ec2c
   - path: .agents/AGENTS.md
     strategy: managed-regions
     snapshot: .agents/snapshots/.agents/AGENTS.md
-    sha256: f5eafb43b492cd1656d883a6d74424ef54e7000453698544bb2368d1cf8d459e
+    sha256: adaa92b9c8e37558517deaa6ca60cebe95fe9dc58a4527a8b8b4499deed4d81e
   - path: .agents/PREFERENCES.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/PREFERENCES.md
@@ -70,7 +70,7 @@ managed_files:
   - path: .agents/ageroot_core/tests/test_distribution.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/tests/test_distribution.py
-    sha256: 287db99d5ba3c87f1dda21d9fb0757ae5e728feba04df08b99222a5852b5c2b7
+    sha256: 875ce92a3582acee552b58e041d05e8145f4b1753e7853ead0a34aaad4eaba60
   - path: .agents/ageroot_core/distribution/__init__.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/__init__.py
@@ -90,7 +90,7 @@ managed_files:
   - path: .agents/ageroot_core/distribution/service.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/service.py
-    sha256: 1df1bed5e57c0dcf9e2ecd428743e8057edf1b72736b921bb82bc341a4b68e43
+    sha256: 39678659869a7059cad45c585b60f25d5dbc9367cfee8adbc46fa44854fd47b5
   - path: .agents/skills/ageroot-orchestrate/README.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/README.md
@@ -98,7 +98,7 @@ managed_files:
   - path: .agents/skills/ageroot-orchestrate/SKILL.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/SKILL.md
-    sha256: 35bbb2a60a55b906be202186c5b8f0d53b2558004f856ed9bd6fc9f7313d2b4b
+    sha256: 230f868d38a581460a5012b08b1a27960f9adfd8b991af8157f6f5fb5aa7886f
   - path: .agents/skills/ageroot-orchestrate/lifecycle-map.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/lifecycle-map.md
@@ -158,23 +158,23 @@ managed_files:
   - path: .agents/skills/ageroot-orchestrate/orca/RUNBOOK.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/orca/RUNBOOK.md
-    sha256: c0fa2c20c125fb12510a4fdb388e5eed66e9fc79960fabb67b6ab98a3170370d
+    sha256: 26a0c862b97277f02dcb31f47e5c5618e4180a23ca7fa259e835790476a7c6bd
   - path: .agents/skills/ageroot-orchestrate/orca/adapter.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/orca/adapter.py
-    sha256: 6b3e7f5c89b22af900628c74c031af4f435c4f95ba6ff41b40fba63aa7a93e20
+    sha256: 3b19d2ba8e1c50a0bd2051ce3e3ba7e0aeebb11e71cbe4b9076e87c1e8d0ab5c
   - path: .agents/skills/ageroot-roles/SKILL.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-roles/SKILL.md
-    sha256: c03fbb817de745c17304f8c76bf60f7edf4b84f6a00d31bb362b41890239955d
+    sha256: 23dea49c34c3adea5644d9c23c15ca6aed1b4057bf53715607c06871e1a29ae0
   - path: .agents/skills/ageroot-roles/tests/test_roles.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-roles/tests/test_roles.py
-    sha256: 2990d87d9dc3d892e576ddbb7b3b1af93e59955db0543759cac6caae69af3b18
+    sha256: fdf2c7394253659b27afa12d11abb901a1bb5eb66fbd189103a4e06a4f60fcd6
   - path: .agents/skills/ageroot-roles/scripts/roles.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-roles/scripts/roles.py
-    sha256: 41f1eae9bd2bec330beac1da551aac606b4771df6a871436555f340171b600dc
+    sha256: e2d386cd1323bb9828900c822241bc19233ac641cde3ac26bdfa9ad131487de2
   - path: .agents/orchestration/README.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/orchestration/README.md
