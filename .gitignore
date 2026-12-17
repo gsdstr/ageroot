@@ -15,3 +15,5 @@ __pycache__/
 
 # Workspace role routing preferences
 .agents/roles.local.yaml
+
+/tmp

@@ -116,6 +116,25 @@ an update.
 Skills are managed by [APM (Agent Package Manager)](https://github.com/microsoft/apm):
 `apm install` materializes declared skills into `.agents/skills/` using the `agent-skills` target.
 
+## Cold skill catalog (optional)
+
+The cold APM catalog lives in `.agents/skill-catalog` and is separate from the
+hot root `apm.yml`. Its manifest `.agents/skill-catalog/apm.yml` is user-owned.
+During setup, copy the skill's starter example to that path explicitly only if
+the manifest is absent; never overwrite an existing cold manifest:
+
+```bash
+if [ ! -f .agents/skill-catalog/apm.yml ]; then
+  mkdir -p .agents/skill-catalog
+  cp .agents/skills/skill-catalog/apm.yml.example .agents/skill-catalog/apm.yml
+fi
+```
+
+The starter example ships with the deployed `skill-catalog` skill at
+`.agents/skills/skill-catalog/apm.yml.example` (source:
+`skills/skill-catalog/apm.yml.example`). Refresh discovery indexes with
+`skill_catalog.py sync`; `--update` is the explicit opt-in to APM update.
+
 ## Generated Markdown marker
 
 Rendered Markdown files use this marker when their format permits it:

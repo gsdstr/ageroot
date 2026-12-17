@@ -75,6 +75,10 @@ Use `memory-manager` for continuity across tasks when available. Keep project me
 
 Use `ageroot` (`skills/ageroot`) for stack configuration, verification, dry runs, or updates. Skip setup and update procedures during normal tasks.
 
+## Skill: skill-catalog (when available)
+
+Use `skill-catalog` for the optional cold APM catalog under `.agents/skill-catalog`. Read the generated `_index.md` and its content-addressed per-repository pages to discover cold skills. Run `/usr/bin/python3 .agents/skills/skill-catalog/scripts/skill_catalog.py sync` (default runs `apm install`; `--update` opts into `apm update --yes`; optional `--project-root PATH`). Seed `.agents/skill-catalog/apm.yml` from the skill's `apm.yml.example` only when absent; never overwrite an existing manifest.
+
 <!-- endregion:infrastructure -->
 
 <!-- region:project kind:user -->

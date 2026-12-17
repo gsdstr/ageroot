@@ -23,6 +23,7 @@ from ageroot_core.comparison import (
 )
 from ageroot_core.distribution.collector import collect_payload, is_ignored_file
 
+
 def strip_yaml_comment(text: str) -> str:
     """Strips comments from a YAML line while preserving quoted content."""
     in_quotes = False
@@ -107,6 +108,7 @@ def get_git_commit(repo_root: Path) -> str:
     except Exception:
         return "unknown"
 
+
 class DistributionService:
     """Coordinates whole-payload export, drift checking, and local sync."""
 
@@ -164,6 +166,7 @@ class DistributionService:
             ".agents/ageroot_core",
             ".agents/protocols",
             ".agents/rules",
+            ".agents/skills/skill-catalog",
         ]
         if components and "memory" in components:
             managed_prefixes.append(".agents/skills/memory-manager")

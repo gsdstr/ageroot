@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.40.1
+apm_version: 0.42.0
 manifest_targets:
 - agent-skills
 dependencies:
@@ -15,12 +15,12 @@ dependencies:
   - .agents/skills/ageroot/scripts/ageroot.py
   deployed_file_hashes:
     .agents/skills/ageroot/SKILL.md: sha256:821e4f8f88c56575df2bb710e852df7422cf19fbfa4bda880cb9341fd0557213
-    .agents/skills/ageroot/references/SETUP.md: sha256:f3fbb159405f989907d17e2b38ce8eb7f5fef3390c6caf7fef413bdba35f0adf
+    .agents/skills/ageroot/references/SETUP.md: sha256:046b7c2307e490046a018ab09dcf521d2eb8b94cbfe1e2eaf4e3a0e999623b6a
     .agents/skills/ageroot/references/SKILLS.md: sha256:47182504df43750483086aad808baa097d50e7386ba53f5025e99e4f6d43927b
     .agents/skills/ageroot/scripts/ageroot.py: sha256:42af6eb7da7320c7eaeda71bdf50b7877deafce6cc02fa7f5daf1d9a40d14040
   source: local
   local_path: ./skills/ageroot
-  content_hash: sha256:a91678aa49bd15859e6bede14fa9a486841308ae15c28bebccf9c573f9c68323
+  content_hash: sha256:a36e2d40385fb1c8b416169e219eacc58025c5439369f482a32ebf32d624a294
 - repo_url: _local/ageroot-orchestrate
   name: ageroot-orchestrate
   version: unknown
@@ -195,6 +195,26 @@ dependencies:
   source: local
   local_path: ./skills/plan-proposals
   content_hash: sha256:c7efde9cd8e067c0c257ed29a5c5217db8954269fcb1805ec3dd0a9cbbd8d1d2
+- repo_url: _local/skill-catalog
+  name: skill-catalog
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/skill-catalog
+  - .agents/skills/skill-catalog/SKILL.md
+  - .agents/skills/skill-catalog/apm.yml.example
+  - .agents/skills/skill-catalog/references/INDEX.md
+  - .agents/skills/skill-catalog/scripts/skill_catalog.py
+  - .agents/skills/skill-catalog/tests/test_skill_catalog.py
+  deployed_file_hashes:
+    .agents/skills/skill-catalog/SKILL.md: sha256:8aedf7d0d77d21d179036c23804c17740577ec389ffd201d8f48c75afd485cd7
+    .agents/skills/skill-catalog/apm.yml.example: sha256:eb560d601a7830a1f1d727fc33baa4c4659b4de88260573e9122b3ae22d59eec
+    .agents/skills/skill-catalog/references/INDEX.md: sha256:76d65f764af8778c9af6edbedb2a1429e006d9d0449056efa6ef3068e0892dcb
+    .agents/skills/skill-catalog/scripts/skill_catalog.py: sha256:ef0e82346c022fd58deb871ba8524159baa3ad30721ce8b86975fce30a2aa03b
+    .agents/skills/skill-catalog/tests/test_skill_catalog.py: sha256:6012095ff2fa8366e21c3b566a33b7dfb1502a6544ad7aa6cf3d594041b0060d
+  source: local
+  local_path: ./skills/skill-catalog
+  content_hash: sha256:f875e54d05bad563e6663bb55f6ca32eec5d2709d0052e8833e86ef1251cd917
 - repo_url: juliusbrussee/caveman
   materialization_repo_url: JuliusBrussee/caveman
   name: caveman
@@ -931,7 +951,7 @@ deployments:
   owners:
   - ./skills/ageroot
   active_owner: ./skills/ageroot
-  content_hash: sha256:f3fbb159405f989907d17e2b38ce8eb7f5fef3390c6caf7fef413bdba35f0adf
+  content_hash: sha256:046b7c2307e490046a018ab09dcf521d2eb8b94cbfe1e2eaf4e3a0e999623b6a
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/ageroot/references/SKILLS.md
@@ -2147,6 +2167,60 @@ deployments:
   - mattpocock/skills/skills/engineering/research
   active_owner: mattpocock/skills/skills/engineering/research
   content_hash: sha256:9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/skill-catalog
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-catalog
+  active_owner: ./skills/skill-catalog
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/skill-catalog/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-catalog
+  active_owner: ./skills/skill-catalog
+  content_hash: sha256:8aedf7d0d77d21d179036c23804c17740577ec389ffd201d8f48c75afd485cd7
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/skill-catalog/apm.yml.example
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-catalog
+  active_owner: ./skills/skill-catalog
+  content_hash: sha256:eb560d601a7830a1f1d727fc33baa4c4659b4de88260573e9122b3ae22d59eec
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/skill-catalog/references/INDEX.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-catalog
+  active_owner: ./skills/skill-catalog
+  content_hash: sha256:76d65f764af8778c9af6edbedb2a1429e006d9d0449056efa6ef3068e0892dcb
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/skill-catalog/scripts/skill_catalog.py
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-catalog
+  active_owner: ./skills/skill-catalog
+  content_hash: sha256:ef0e82346c022fd58deb871ba8524159baa3ad30721ce8b86975fce30a2aa03b
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/skill-catalog/tests/test_skill_catalog.py
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-catalog
+  active_owner: ./skills/skill-catalog
+  content_hash: sha256:6012095ff2fa8366e21c3b566a33b7dfb1502a6544ad7aa6cf3d594041b0060d
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/to-questionnaire

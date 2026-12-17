@@ -59,6 +59,10 @@ def get_default_components() -> Dict[str, DistributionComponent]:
                     strategy="generated",
                 ),
                 MappingRule(
+                    source_prefix="templates/core/.agents/skill-catalog/.gitignore",
+                    target_prefix=".agents/skill-catalog/.gitignore",
+                ),
+                MappingRule(
                     source_prefix="templates/core/.agents/rules",
                     target_prefix=".agents/rules",
                     strategy="generated",
@@ -85,6 +89,17 @@ def get_default_components() -> Dict[str, DistributionComponent]:
             rules=[MappingRule(
                 source_prefix="skills/ageroot-orchestrate",
                 target_prefix=".agents/skills/ageroot-orchestrate",
+            )],
+        ),
+        "skill-catalog": DistributionComponent(
+            name="skill-catalog",
+            description="First-party direct skill for cold APM catalog discovery",
+            is_default=True,
+            rules=[MappingRule(
+                source_prefix="skills/skill-catalog",
+                target_prefix=".agents/skills/skill-catalog",
+                strategy="generated",
+                pattern="**/*",
             )],
         ),
         "memory": DistributionComponent(

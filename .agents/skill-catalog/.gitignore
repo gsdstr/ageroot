@@ -1,0 +1,7 @@
+# Cold APM runtime state
+apm_modules/
+.apm-local/
+.agents/skills/
+.index-stage-*/
+.sync-*/
+.sync-lock

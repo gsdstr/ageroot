@@ -1,0 +1,1 @@
+Owner Start approved. Scenario auto, neutral. Implement ADR 0008 including template and distribution. Evidence: partial 3-of-40 install then removal to 2, working links, direct hot invocation, failed sync preserves indexes. No architecture or permission expansion. Standard lifecycle caps 30 turns, 100 capability units, 120 minutes. Gates Start, Plan-to-Build, Final Acceptance.

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
+
 @dataclass(frozen=True)
 class MappingRule:
     """Mapping from a source directory or file to a destination in the payload."""
@@ -14,6 +15,7 @@ class MappingRule:
     strategy: str = "generated"
     pattern: str = "**/*"
 
+
 @dataclass
 class DistributionComponent:
     """A named, independently selectable distribution unit."""
@@ -21,6 +23,7 @@ class DistributionComponent:
     description: str
     is_default: bool
     rules: List[MappingRule] = field(default_factory=list)
+
 
 def get_default_components() -> Dict[str, DistributionComponent]:
     """Returns the canonical catalog of Ageroot distribution components."""
@@ -56,6 +59,10 @@ def get_default_components() -> Dict[str, DistributionComponent]:
                     strategy="generated",
                 ),
                 MappingRule(
+                    source_prefix="templates/core/.agents/skill-catalog/.gitignore",
+                    target_prefix=".agents/skill-catalog/.gitignore",
+                ),
+                MappingRule(
                     source_prefix="templates/core/.agents/rules",
                     target_prefix=".agents/rules",
                     strategy="generated",
@@ -82,6 +89,17 @@ def get_default_components() -> Dict[str, DistributionComponent]:
             rules=[MappingRule(
                 source_prefix="skills/ageroot-orchestrate",
                 target_prefix=".agents/skills/ageroot-orchestrate",
+            )],
+        ),
+        "skill-catalog": DistributionComponent(
+            name="skill-catalog",
+            description="First-party direct skill for cold APM catalog discovery",
+            is_default=True,
+            rules=[MappingRule(
+                source_prefix="skills/skill-catalog",
+                target_prefix=".agents/skills/skill-catalog",
+                strategy="generated",
+                pattern="**/*",
             )],
         ),
         "memory": DistributionComponent(

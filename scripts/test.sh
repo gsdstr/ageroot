@@ -17,6 +17,10 @@ echo "=== 3. Memory Skills Lifecycle & Concurrency Tests ==="
 sh tests/run_all.sh
 
 echo ""
+echo "=== Skill Catalog Tests ==="
+/usr/bin/python3 -m unittest discover -s skills/skill-catalog/tests -v
+
+echo ""
 echo "=== 4. Distribution Whole-Payload Export & Drift Check ==="
 TEMP_EXPORT="$(mktemp -d /tmp/ageroot_test_export_XXXXXX)"
 trap 'rm -rf "$TEMP_EXPORT"' EXIT
@@ -26,5 +30,5 @@ PYTHONPATH=packages python3 -m ageroot_core.distribution --check --target "$TEMP
 
 echo ""
 echo "========================================="
-echo "ALL TEST SUITES PASSED (Core, Dist, Memory, Orchestration)"
+echo "ALL TEST SUITES PASSED (Core, Dist, Memory, Orchestration, Skill Catalog)"
 echo "========================================="

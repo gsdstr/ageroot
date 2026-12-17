@@ -166,6 +166,7 @@ class DistributionService:
             ".agents/ageroot_core",
             ".agents/protocols",
             ".agents/rules",
+            ".agents/skills/skill-catalog",
         ]
         if components and "memory" in components:
             managed_prefixes.append(".agents/skills/memory-manager")
