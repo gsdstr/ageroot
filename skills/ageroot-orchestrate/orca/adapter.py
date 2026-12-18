@@ -80,7 +80,8 @@ def main() -> int:
         "900000",
         "--json",
     ]
-    command = [sys.executable, str(SCRIPTS / 'roles.py'), 'preflight', '--scenario', args.scenario]
+    command = [sys.executable, str(SCRIPTS / 'roles.py'), 'preflight',
+               '--scenario', args.scenario, '--mode', args.mode]
     for field in ('workspace', 'builder_model', 'builder_harness'):
         value = getattr(args, field)
         if value is not None:
@@ -93,6 +94,10 @@ def main() -> int:
     blocked = routing['status'] == 'blocked'
     if blocked and (args.apply or args.execute):
         parser.error('role routing unavailable; inspect dry-run resolution traces before dispatch')
+    orchestrator = routing.get('orchestrator') or {}
+    if args.apply and orchestrator.get('mode') != 'orca':
+        warnings = '; '.join(orchestrator.get('warnings') or []) or 'orca orchestrator unavailable'
+        parser.error(f'cannot apply Orca run ({warnings})')
     if args.apply and 'intake' in scenario['phases'] and not args.start_approved:
         parser.error("--apply requires recorded Owner Start approval")
     plan = {

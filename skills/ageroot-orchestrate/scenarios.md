@@ -1,6 +1,6 @@
 # Scenarios
 
-Select the first argument after `/ageroot-orchestrate`. Default to `standard` and neutral mode. Report unknown arguments before dispatch.
+Select the first argument after `/ageroot-orchestrate`. Default to `standard` and `mode=auto` (host-first: prefer active host orchestrator such as `orca` or `herdal` over built-in subagents; fall back to `neutral` when no host is active or its CLI is unavailable). Report unknown arguments before dispatch.
 
 | Argument | Stop condition |
 |---|---|
@@ -13,7 +13,7 @@ Select the first argument after `/ageroot-orchestrate`. Default to `standard` an
 ## Start
 
 1. Record objective, scope, acceptance evidence, authority, budget, and mode in `.planning/<plan-id>/`. In `auto`, the invoking agent acts as Delegated Owner and assigns a separate Coordinator using an Explicit target when eligible, with `lead` as fallback. The human retains scope and architecture changes, budget increases, and permissions outside the brief.
-2. Read the selected scenario in `lifecycle-map.md`. Validate with `python3 scripts/validate.py --package`. Run `python3 scripts/roles.py preflight --scenario <name> --workspace <root>`. In standalone `review`, supply the Builder's model and harness with `--builder-model` and `--builder-harness`. Ask for provenance if absent. Use `--details` for candidate diagnostics.
+2. Read the selected scenario in `lifecycle-map.md`. Validate with `python3 scripts/validate.py --package`. Run `python3 scripts/roles.py preflight --scenario <name> --mode <auto|orca|herdal|neutral> --workspace <root>`. If `orchestrator.runbook` is returned, read it and delegate through that host orchestrator. If `orchestrator.warnings` is non-empty (host fallback to `neutral`), include the warning in your response. In standalone `review`, supply the Builder's model and harness with `--builder-model` and `--builder-harness`. Ask for provenance if absent. Use `--details` for candidate diagnostics.
 3. Resolve blocked preflight with the Owner. Check actual runtime, model access, and isolation before each dispatch. Candidate traversal ends once execution starts. Reconcile usage and partial artifacts before replacing an executor. Keep Builder provenance from the actual run, including known routed families.
 
 ## Execute

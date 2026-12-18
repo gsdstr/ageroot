@@ -119,6 +119,19 @@ roles:
   - Update `packages/ageroot_core/tests/test_distribution.py` and `distribution/service.py` to recognize new skill paths and retired component names.
   - Update `ageroot.state.yaml` during standard state migration.
 
+### 7. Host-first orchestrator detection and fallback
+
+When delegating work, `ageroot-orchestrate` prioritizes the active host application's orchestration runtime (e.g. `orca`, `herdal`) over built-in agent subagents:
+
+- **Default mode (`auto`)**: Explicit `mode=<orca|herdal|neutral>` (or `AGEROOT_ORCHESTRATOR`) always wins. Otherwise, `roles.py detect-host` / `roles.py preflight` selects the active host if detected and ready, falling back to `neutral`.
+- **Deterministic host detection cascade**:
+  1. Explicit override (`mode` flag or `AGEROOT_ORCHESTRATOR`).
+  2. Active session environment variables (e.g. `ORCA_AGENT_SESSION_ID`, `ORCA_STRUCTURED_SESSION`, `ORCA_ENVIRONMENT` for Orca; `HERDAL_*` TODO stub for Herdal).
+  3. Parent process tree inspection (`/proc/<ppid>/comm`) as a fallback when a host does not export session env vars.
+  4. CLI binary presence in `$PATH` (`orca`, `herdal`) is checked strictly for **readiness**, never as a host-selection trigger.
+- **Symmetric host adapters**: Each host owns a `<host>/RUNBOOK.md` (starting with `orca/RUNBOOK.md` and a TODO stub `herdal/RUNBOOK.md`). `preflight` reports `orchestrator: {host, mode, readiness, runbook, warnings}`.
+- **Fallback with warning**: If an active host is detected (or explicitly requested) but its CLI/runtime is unavailable, resolution automatically falls back to `neutral` and emits an explicit warning in `preflight.orchestrator.warnings` that the agent must surface in its response.
+
 ## Design note — specialized review (deferred)
 
 An alternative to two independent full reviews in `auto` is to split review by scope.

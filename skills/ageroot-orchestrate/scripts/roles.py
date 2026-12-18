@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -17,6 +18,26 @@ import tempfile
 
 ROLES = ('coordinator', 'researcher', 'author', 'builder', 'reviewer', 'integrator')
 HARNESSES = ('agy', 'codex', 'claude', 'opencode', 'omp', 'pi', 'hermes')
+HOST_ORCHESTRATORS = {
+    'orca': {
+        'env_vars': ('ORCA_AGENT_SESSION_ID', 'ORCA_STRUCTURED_SESSION', 'ORCA_ENVIRONMENT', 'ORCA_CLI_COMMAND'),
+        'process_names': ('orca', 'orcad', 'orca-server'),
+        'cli': 'orca',
+        'cli_env': 'ORCA_CLI_COMMAND',
+        'status_args': ('status', '--json'),
+        'runbook': 'orca/RUNBOOK.md',
+        'implemented': True,
+    },
+    'herdal': {
+        # TODO: verify exact Herdal session env vars, process names, and CLI binary.
+        'env_vars': ('HERDAL_SESSION_ID', 'HERDAL_ENVIRONMENT', 'HERDAL_CLI_COMMAND'),
+        'process_names': ('herdal', 'herdal-server'),
+        'cli': 'herdal',
+        'cli_env': 'HERDAL_CLI_COMMAND',
+        'runbook': 'herdal/RUNBOOK.md',
+        'implemented': False,
+    },
+}
 # Defaults are preferences, not claims of subscription/model availability.
 DEFAULT_MODELS = {
     'agy': 'gemini-4-hydrogen',
@@ -355,7 +376,152 @@ def review_assignment(builders, reviewers, count, practical):
     return min(options, key=lambda option: option[0], default=None)
 
 
-def preflight(lifecycle, name, active, source=None, details=False):
+def _parent_process_names(pid: int | None = None, max_depth: int = 32) -> list[str]:
+    names = []
+    current = os.getppid() if pid is None else pid
+    seen = set()
+    for _ in range(max_depth):
+        if current <= 1 or current in seen:
+            break
+        seen.add(current)
+        proc_dir = Path(f'/proc/{current}')
+        try:
+            comm = (proc_dir / 'comm').read_text(encoding='utf-8', errors='replace').strip().lower()
+            if comm:
+                names.append(comm)
+            status_text = (proc_dir / 'status').read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            break
+        match = re.search(r'^PPid:\s+(\d+)', status_text, re.MULTILINE)
+        if not match:
+            break
+        current = int(match.group(1))
+    return names
+
+
+def _resolve_host_cli(spec: dict, env_map: dict, which_fn) -> str | None:
+    cli_env = spec.get('cli_env')
+    if cli_env and env_map.get(cli_env):
+        candidate = env_map[cli_env].strip()
+        if candidate:
+            resolved = which_fn(candidate)
+            if resolved:
+                return resolved
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return which_fn(spec['cli'])
+
+
+def _check_host_runtime(cli_path: str, spec: dict) -> tuple[bool, str | None]:
+    status_args = spec.get('status_args')
+    if not status_args:
+        return True, None
+    try:
+        completed = subprocess.run(
+            [cli_path, *status_args],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return False, str(error)
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or f'exit {completed.returncode}').strip()
+        return False, detail
+    try:
+        payload = json.loads(completed.stdout)
+    except ValueError:
+        return True, None
+    if isinstance(payload, dict):
+        if payload.get('ok') is False:
+            return False, str(payload.get('error') or 'status returned ok=false')
+        app = (payload.get('result') or {}).get('app') if isinstance(payload.get('result'), dict) else None
+        if isinstance(app, dict) and app.get('running') is False and not app.get('restarting'):
+            return False, 'host app is not running'
+    return True, None
+
+
+def detect_host(mode: str = 'auto', env: dict | None = None,
+                which=None, ancestors: list[str] | None = None,
+                runtime_check=None) -> dict:
+    env_map = os.environ if env is None else env
+    which_fn = shutil.which if which is None else which
+    runtime_fn = _check_host_runtime if runtime_check is None else runtime_check
+    requested = mode.strip().lower()
+    if requested == 'auto' and env_map.get('AGEROOT_ORCHESTRATOR'):
+        requested = env_map['AGEROOT_ORCHESTRATOR'].strip().lower()
+    valid_modes = ('auto', 'neutral', *HOST_ORCHESTRATORS)
+    if requested not in valid_modes:
+        raise ValueError(f'unknown orchestrator mode: {requested}')
+    if requested == 'neutral':
+        return {
+            'version': 1, 'host': None, 'mode': 'neutral',
+            'readiness': 'ready', 'cli': None, 'runbook': None,
+            'signals': ['override:neutral'], 'warnings': [],
+        }
+    detected_host = None
+    signals = []
+    if requested in HOST_ORCHESTRATORS:
+        detected_host = requested
+        signals = [f'override:{requested}']
+    else:
+        for host_name, spec in HOST_ORCHESTRATORS.items():
+            matched_env = [var for var in spec['env_vars'] if env_map.get(var)]
+            if matched_env:
+                detected_host = host_name
+                signals = [f'env:{var}' for var in matched_env]
+                break
+        if detected_host is None:
+            proc_names = [p.lower() for p in (_parent_process_names() if ancestors is None else ancestors)]
+            for host_name, spec in HOST_ORCHESTRATORS.items():
+                matched_proc = [p for p in proc_names if p in spec['process_names']]
+                if matched_proc:
+                    detected_host = host_name
+                    signals = [f'process:{matched_proc[0]}']
+                    break
+    if detected_host is None:
+        return {
+            'version': 1, 'host': None, 'mode': 'neutral',
+            'readiness': 'ready', 'cli': None, 'runbook': None,
+            'signals': [], 'warnings': [],
+        }
+    spec = HOST_ORCHESTRATORS[detected_host]
+    if not spec.get('implemented', True):
+        warning = (f"Host orchestrator '{detected_host}' ({', '.join(signals)}) "
+                   f"is not yet implemented (TODO stub); falling back to neutral mode.")
+        return {
+            'version': 1, 'host': detected_host, 'mode': 'neutral',
+            'readiness': 'unavailable', 'cli': None, 'runbook': None,
+            'signals': signals, 'warnings': [warning],
+        }
+    cli_path = _resolve_host_cli(spec, env_map, which_fn)
+    if not cli_path:
+        warning = (f"Detected host orchestrator '{detected_host}' ({', '.join(signals)}), "
+                   f"but CLI '{spec['cli']}' is unavailable; falling back to neutral mode.")
+        return {
+            'version': 1, 'host': detected_host, 'mode': 'neutral',
+            'readiness': 'unavailable', 'cli': None, 'runbook': None,
+            'signals': signals, 'warnings': [warning],
+        }
+    runtime_ok, runtime_detail = runtime_fn(cli_path, spec)
+    if not runtime_ok:
+        detail_suffix = f' ({runtime_detail})' if runtime_detail else ''
+        warning = (f"Detected host orchestrator '{detected_host}' ({', '.join(signals)}), "
+                   f"but runtime check failed{detail_suffix}; falling back to neutral mode.")
+        return {
+            'version': 1, 'host': detected_host, 'mode': 'neutral',
+            'readiness': 'unavailable', 'cli': cli_path, 'runbook': None,
+            'signals': signals, 'warnings': [warning],
+        }
+    return {
+        'version': 1, 'host': detected_host, 'mode': detected_host,
+        'readiness': 'ready', 'cli': cli_path, 'runbook': spec['runbook'],
+        'signals': signals, 'warnings': [],
+    }
+
+
+def preflight(lifecycle, name, active, source=None, details=False, mode='auto'):
     scenario = lifecycle['scenarios'][name]
     phases = lifecycle['phases']
     roles = dict.fromkeys(role for phase in scenario['phases'] for role in phases[phase]['work_order'])
@@ -392,6 +558,7 @@ def preflight(lifecycle, name, active, source=None, details=False):
         reasons['budget'] = 'minimum-turns-exceed-total-budget'
     evidence = [item for role in ('builder', 'reviewer') for item in assignments.get(role, [])]
     result = dict(version=1, scenario=name, status='blocked' if reasons else 'ready',
+                  orchestrator=detect_host(mode=mode),
                   assignments=assignments, minimum_phase_turns=minimum,
                   independence=('unverified' if any(item['family'] == 'unknown' for item in evidence)
                                 else 'verified-families') if 'reviewer' in roles and not reasons else None,
@@ -470,8 +637,11 @@ def main(argv=None) -> int:
     route.add_argument('--exclude-model', action='append', default=[])
     route.add_argument('--exclude-family', action='append', default=[])
     commands.add_parser('discover', parents=[common])
+    detect = commands.add_parser('detect-host', parents=[common])
+    detect.add_argument('--mode', choices=('auto', 'neutral', *HOST_ORCHESTRATORS), default='auto')
     check = commands.add_parser('preflight', parents=[common])
     check.add_argument('--scenario', default='auto')
+    check.add_argument('--mode', choices=('auto', 'neutral', *HOST_ORCHESTRATORS), default='auto')
     check.add_argument('--details', action='store_true')
     check.add_argument('--builder-model')
     check.add_argument('--builder-harness')
@@ -483,6 +653,9 @@ def main(argv=None) -> int:
     configure.add_argument('--non-interactive', action='store_true')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'detect-host':
+            print(json.dumps(detect_host(mode=args.mode)))
+            return 0
         # Machine-wide setup also works before a workspace exists.
         workspace = (Path.cwd() if args.command == 'setup' and args.scope == 'global'
                      and args.workspace is None else discover_workspace(args.workspace))
@@ -506,7 +679,7 @@ def main(argv=None) -> int:
                 lifecycle = load_lifecycle()
                 if args.scenario not in lifecycle['scenarios']:
                     parser.error(f'unknown scenario: {args.scenario}')
-                print(json.dumps(preflight(lifecycle, args.scenario, active, source, args.details)))
+                print(json.dumps(preflight(lifecycle, args.scenario, active, source, args.details, mode=args.mode)))
             elif args.format == 'json' or args.json:
                 print(json.dumps({'version': 1, 'roles': active}, indent=2))
             else:

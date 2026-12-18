@@ -15,9 +15,10 @@ Words such as “handoff”, “give to another agent”, or “another worktree
 full handoff by default. Do not create an Orca Task, Dispatch, or lifecycle
 obligation unless supervision was explicitly requested.
 
-If Orca orchestration was requested, use Orca only. Confirm `orca status --json`,
-load `orca skills get orchestration`, and stop on runtime or feature failure; do
-not silently replace it with another delegation mechanism.
+If Orca orchestration is active (`mode=auto` inside Orca) or explicitly requested,
+confirm `orca status --json` and load `orca skills get orchestration`. On runtime or
+CLI unavailability, fall back to `neutral` only with an explicit warning to the user;
+never silently replace it with another delegation mechanism.
 
 Role routing uses `ageroot-orchestrate/scripts/roles.py` to resolve canonical roles through workspace
 and user preferences. Lifecycle, budgets, gates, and independent review belong

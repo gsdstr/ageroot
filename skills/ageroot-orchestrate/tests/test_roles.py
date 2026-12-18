@@ -283,5 +283,117 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(list(path.parent.glob('.roles.local.yaml.*')), [])
 
 
+class HostDetectionTests(unittest.TestCase):
+    def test_detects_orca_from_env_when_cli_ready(self):
+        result = roles.detect_host(
+            mode='auto',
+            env={'ORCA_AGENT_SESSION_ID': 'sess-1'},
+            which=lambda name: '/usr/bin/orca' if name == 'orca' else None,
+            ancestors=[],
+            runtime_check=lambda cli, spec: (True, None),
+        )
+        self.assertEqual(result['host'], 'orca')
+        self.assertEqual(result['mode'], 'orca')
+        self.assertEqual(result['readiness'], 'ready')
+        self.assertEqual(result['runbook'], 'orca/RUNBOOK.md')
+        self.assertEqual(result['warnings'], [])
+        self.assertIn('env:ORCA_AGENT_SESSION_ID', result['signals'])
+
+    def test_resolves_orca_cli_command_without_path_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_cli = Path(tmp) / 'orca'
+            fake_cli.write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+            fake_cli.chmod(0o755)
+            result = roles.detect_host(
+                mode='auto',
+                env={'ORCA_AGENT_SESSION_ID': 'sess-1', 'ORCA_CLI_COMMAND': str(fake_cli)},
+                which=lambda name: None,
+                ancestors=[],
+                runtime_check=lambda cli, spec: (True, None),
+            )
+            self.assertEqual(result['mode'], 'orca')
+            self.assertEqual(result['cli'], str(fake_cli))
+
+    def test_runtime_check_failure_falls_back_with_warning(self):
+        result = roles.detect_host(
+            mode='auto',
+            env={'ORCA_AGENT_SESSION_ID': 'sess-1'},
+            which=lambda name: '/usr/bin/orca' if name == 'orca' else None,
+            ancestors=[],
+            runtime_check=lambda cli, spec: (False, 'host app is not running'),
+        )
+        self.assertEqual(result['host'], 'orca')
+        self.assertEqual(result['mode'], 'neutral')
+        self.assertEqual(result['readiness'], 'unavailable')
+        self.assertIsNone(result['runbook'])
+        self.assertEqual(len(result['warnings']), 1)
+        self.assertIn('host app is not running', result['warnings'][0])
+
+    def test_cli_alone_does_not_trigger_host(self):
+        result = roles.detect_host(
+            mode='auto',
+            env={},
+            which=lambda name: '/usr/bin/orca' if name == 'orca' else None,
+            ancestors=['bash', 'systemd'],
+            runtime_check=lambda cli, spec: (True, None),
+        )
+        self.assertIsNone(result['host'])
+        self.assertEqual(result['mode'], 'neutral')
+        self.assertEqual(result['warnings'], [])
+
+    def test_detects_host_from_parent_process_tree(self):
+        result = roles.detect_host(
+            mode='auto',
+            env={},
+            which=lambda name: '/usr/bin/orca' if name == 'orca' else None,
+            ancestors=['python3', 'orcad'],
+            runtime_check=lambda cli, spec: (True, None),
+        )
+        self.assertEqual(result['host'], 'orca')
+        self.assertEqual(result['mode'], 'orca')
+        self.assertEqual(result['signals'], ['process:orcad'])
+
+    def test_falls_back_to_neutral_with_warning_when_cli_missing(self):
+        result = roles.detect_host(
+            mode='auto',
+            env={'ORCA_AGENT_SESSION_ID': 'sess-1'},
+            which=lambda name: None,
+            ancestors=[],
+        )
+        self.assertEqual(result['host'], 'orca')
+        self.assertEqual(result['mode'], 'neutral')
+        self.assertEqual(result['readiness'], 'unavailable')
+        self.assertIsNone(result['runbook'])
+        self.assertEqual(len(result['warnings']), 1)
+        self.assertIn('orca', result['warnings'][0])
+
+    def test_explicit_neutral_overrides_active_host(self):
+        result = roles.detect_host(
+            mode='neutral',
+            env={'ORCA_AGENT_SESSION_ID': 'sess-1'},
+            which=lambda name: '/usr/bin/orca',
+            ancestors=['orcad'],
+            runtime_check=lambda cli, spec: (True, None),
+        )
+        self.assertIsNone(result['host'])
+        self.assertEqual(result['mode'], 'neutral')
+        self.assertEqual(result['signals'], ['override:neutral'])
+
+    def test_herdal_stub_stays_unavailable_even_when_cli_present(self):
+        result = roles.detect_host(
+            mode='auto',
+            env={'AGEROOT_ORCHESTRATOR': 'herdal'},
+            which=lambda name: '/usr/bin/herdal' if name == 'herdal' else None,
+            ancestors=[],
+            runtime_check=lambda cli, spec: (True, None),
+        )
+        self.assertEqual(result['host'], 'herdal')
+        self.assertEqual(result['mode'], 'neutral')
+        self.assertEqual(result['readiness'], 'unavailable')
+        self.assertIsNone(result['runbook'])
+        self.assertEqual(len(result['warnings']), 1)
+        self.assertIn('TODO stub', result['warnings'][0])
+
+
 if __name__ == '__main__':
     unittest.main()

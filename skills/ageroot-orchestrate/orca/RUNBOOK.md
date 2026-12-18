@@ -1,6 +1,6 @@
 # Orca orchestration adapter runbook
 
-Use only when Owner explicitly selects `mode: orca`. Neutral orchestration
+Use when `scripts/roles.py preflight` resolves `orchestrator.mode == "orca"` (auto-detected inside an Orca session or explicitly requested via `mode=orca`). Neutral orchestration
 templates remain the source of roles, budgets, gates, and handoffs.
 
 ## Mapping
