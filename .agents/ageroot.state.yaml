@@ -3,9 +3,9 @@ template:
   name: ageroot
   version: 0.1.0
   source: local
-  commit: cfe447d
+  commit: 41a2ac5
 installed_at: '2026-09-03T00:00:00Z'
-rendered_at: '2026-12-14T09:39:05Z'
+rendered_at: '2026-12-21T17:45:09Z'
 managed_files:
   - path: AGENTS.md
     strategy: generated
@@ -14,7 +14,11 @@ managed_files:
   - path: .agents/AGENTS.md
     strategy: managed-regions
     snapshot: .agents/snapshots/.agents/AGENTS.md
-    sha256: adaa92b9c8e37558517deaa6ca60cebe95fe9dc58a4527a8b8b4499deed4d81e
+    sha256: 4e817a472e27a93cbbfa2d03dbb18c7fd4e357ff39f6863d8216f797917bdf8f
+  - path: apm.yml
+    strategy: managed-regions
+    snapshot: .agents/snapshots/apm.yml
+    sha256: 9bb48bbb5f9543779ecbe307d1ab9d1e5558500c8f5e4f710b24690037fd4462
   - path: .agents/PREFERENCES.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/PREFERENCES.md
@@ -27,6 +31,10 @@ managed_files:
     strategy: generated
     snapshot: .agents/snapshots/.agents/.gitignore
     sha256: 7cfb4a4d407c0d12b07c5fc01bcf63fb0211d8f25a0cc9b1fa2401c2deac550c
+  - path: .agents/skill-catalog/.gitignore
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skill-catalog/.gitignore
+    sha256: d48ef347d397d71ea262ebbc34a98e1875c114423b3bf2a0833a99b1a16e7bc4
   - path: .agents/rules/rtk-rules.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/rules/rtk-rules.md
@@ -34,7 +42,7 @@ managed_files:
   - path: .agents/protocols/delegation.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/protocols/delegation.md
-    sha256: 6c920a6b6bef20ed7a2e3f3edcaf78ee7780daefeb090c651dea2f30df7c57de
+    sha256: 91c3795769bfc925dcaad5fa8d32abbf0c34366598093f177fb8388e710b0229
   - path: .agents/protocols/hook_patterns.json
     strategy: generated
     snapshot: .agents/snapshots/.agents/protocols/hook_patterns.json
@@ -62,15 +70,15 @@ managed_files:
   - path: .agents/ageroot_core/comparison.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/comparison.py
-    sha256: 86fd35f5b27e7688c3a218bd1f3bbb0e545c4ffdaf718c86c711a63b3af7660e
+    sha256: 75cb9f21c83fc33a00b9bea59b891a4eb21dc3d9cfb02c9d16ebfd43084c7ca2
   - path: .agents/ageroot_core/tests/test_comparison.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/tests/test_comparison.py
-    sha256: 437ce447bd93f31b76fab935e1cffc2c823685c25e4db5cd1e652a22a732b422
+    sha256: 737ce0e3209f4920f9d907628805b9f93c5e803c6f6331ac3cc13c05ac9383b8
   - path: .agents/ageroot_core/tests/test_distribution.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/tests/test_distribution.py
-    sha256: 875ce92a3582acee552b58e041d05e8145f4b1753e7853ead0a34aaad4eaba60
+    sha256: 1ebedf34b022dbc693b2a0f068e37759e14feaf6f3923739c912ebdfc271ae39
   - path: .agents/ageroot_core/distribution/__init__.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/__init__.py
@@ -78,7 +86,7 @@ managed_files:
   - path: .agents/ageroot_core/distribution/__main__.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/__main__.py
-    sha256: f50078505821ee4bf866a4d61c4ee3e034ecc28498967e40cf596f987ee4597a
+    sha256: 239f03d7b768d36b74d7640a3c7614499af6973c99e03f8f8b96b23784e88a43
   - path: .agents/ageroot_core/distribution/collector.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/collector.py
@@ -86,11 +94,11 @@ managed_files:
   - path: .agents/ageroot_core/distribution/manifest.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/manifest.py
-    sha256: f402446db1c5852836e2de3975b10c33c43ae64021108dde0c4820e9a28d6f9a
+    sha256: 93519bdec64afba88f2a1143ee5794f0426093ad81aaace115620dd46c998acd
   - path: .agents/ageroot_core/distribution/service.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/ageroot_core/distribution/service.py
-    sha256: 39678659869a7059cad45c585b60f25d5dbc9367cfee8adbc46fa44854fd47b5
+    sha256: 98e7aeeb23e3a53d6699d177601241008b2da218ccd094b35c52f5b853ada25f
   - path: .agents/skills/ageroot-orchestrate/README.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/README.md
@@ -98,23 +106,23 @@ managed_files:
   - path: .agents/skills/ageroot-orchestrate/SKILL.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/SKILL.md
-    sha256: 230f868d38a581460a5012b08b1a27960f9adfd8b991af8157f6f5fb5aa7886f
+    sha256: fd33c47e11ab7ef474d72f20e1e90df86c22004deba19a7185b7ffe48977e691
   - path: .agents/skills/ageroot-orchestrate/lifecycle-map.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/lifecycle-map.md
-    sha256: 6de62e1956e695106e8262f77508930e4fc71b802258c92cc6ad1f1eb7100350
+    sha256: 859ecd22977338cfd363493b5b04b622c2bccda40d280575c13561a03c332ee3
   - path: .agents/skills/ageroot-orchestrate/manifest.yaml
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/manifest.yaml
-    sha256: 8d978258420a9469fa850f5472a70b7862f4e1918f4846d4f0d12671a9676323
-  - path: .agents/skills/ageroot-orchestrate/tests/test_adapter.py
+    sha256: 7215730d57f8b7574f9d2de6c5e8306bf84d74e8149a533265c60b9d673aca9f
+  - path: .agents/skills/ageroot-orchestrate/roles.md
     strategy: generated
-    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/tests/test_adapter.py
-    sha256: 57631781168b760eb6d1aeb6ba6ca44f3e989eab1807e9dbbdc009ed5c4bc90d
-  - path: .agents/skills/ageroot-orchestrate/tests/test_validate.py
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/roles.md
+    sha256: dd8a81203a3f290b65eb5753800c207c369d9004cbf0e0c3f4c4e549e048d6e8
+  - path: .agents/skills/ageroot-orchestrate/scenarios.md
     strategy: generated
-    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/tests/test_validate.py
-    sha256: ccfc35792c2832750286490b3526cf43655f73793c3b33a2bba1dfbbb1074996
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/scenarios.md
+    sha256: df47fb77c26876f487cb45e00b6f9d433e7f73d810a163360000643516e22072
   - path: .agents/skills/ageroot-orchestrate/schemas/handoff.schema.json
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/schemas/handoff.schema.json
@@ -122,19 +130,35 @@ managed_files:
   - path: .agents/skills/ageroot-orchestrate/schemas/lifecycle-map.schema.json
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/schemas/lifecycle-map.schema.json
-    sha256: 29705db2738d013079460e0a8d170308f802e6b915d0f063fc90e4d4c8d9ef38
+    sha256: 1e4027f7bfdcff31213b8939a6ffa574235ca8611419dac4161b8cec15a6e618
   - path: .agents/skills/ageroot-orchestrate/schemas/manifest.schema.json
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/schemas/manifest.schema.json
-    sha256: 73c7a03cd0484e859151355e0a6536390e6c8282ba8a67f674cb0899e4b82d21
+    sha256: c125daf850587acc9b57f54c842c0533b6248d091b5f271dad6d11e38625d234
   - path: .agents/skills/ageroot-orchestrate/schemas/phase-template.schema.json
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/schemas/phase-template.schema.json
-    sha256: aacf2d2e2db2230f522fc928e52cf5112908e9cc9ff4ee37dc4466756d62a95e
+    sha256: a0ab61c8e1005d2c1e975b3be078396ef1d209f0c44745f1b0289ea82aa929a0
+  - path: .agents/skills/ageroot-orchestrate/herdal/RUNBOOK.md
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/herdal/RUNBOOK.md
+    sha256: 05d81a4896be1d37cb5c65c2a1645bf92bf1793164107ac10422128838fd00c3
+  - path: .agents/skills/ageroot-orchestrate/scripts/roles.py
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/scripts/roles.py
+    sha256: 36c9364bab9d025f981540438e48a804c6d0dadd07eca1740d90531a5901e16a
   - path: .agents/skills/ageroot-orchestrate/scripts/validate.py
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/scripts/validate.py
-    sha256: 7d102ad5c30f9f57d1e2cc9eb3d9e10f301f883412e5cffaba4b9e5a2bc412f2
+    sha256: 9f6c176be2ba60d90dd10bc91329e4eccdf12e2ed335111489de1bd3707a2066
+  - path: .agents/skills/ageroot-orchestrate/orca/RUNBOOK.md
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/orca/RUNBOOK.md
+    sha256: eb416e5997d2ec6917c74ba27eb6dbaeb7706d60ec8bb622b15e57416976155f
+  - path: .agents/skills/ageroot-orchestrate/orca/adapter.py
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/orca/adapter.py
+    sha256: 00512311a05d9bec8cf04a468869e451aab48cabfde768b45eac3e7e4b15b6c9
   - path: .agents/skills/ageroot-orchestrate/phases/.gitkeep
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/phases/.gitkeep
@@ -142,27 +166,51 @@ managed_files:
   - path: .agents/skills/ageroot-orchestrate/phases/01-intake.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/phases/01-intake.md
-    sha256: e999fd51ac4f75edd52d41ae20d01a743b4375dcb493e744ce87161cfc816a73
+    sha256: 60bae539832fa84344aba2b39f77b23cb256509801c29dc52c5a67c1018fce9d
   - path: .agents/skills/ageroot-orchestrate/phases/02-research-planning.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/phases/02-research-planning.md
-    sha256: 61a4ca09252b7f85acfb1bab63568aa2a243087a0688ac1da9032ffbaa88182a
+    sha256: 19dbf1438c87bbd15d451d3e011cf2eac32f4edce9f5aaa1c869396d05c4d0a8
   - path: .agents/skills/ageroot-orchestrate/phases/03-implementation.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/phases/03-implementation.md
-    sha256: 6e5275e8f731c3f34387ce74d70f654b27a800bb327284bf36f40af399902095
+    sha256: ceede7fcbbc41c9311b8c2b4b5eba86063615de866d22fd15eb598061f29007c
   - path: .agents/skills/ageroot-orchestrate/phases/04-review-integration.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/phases/04-review-integration.md
-    sha256: e3c6c5327917bf1d268db2067594ca6dfcd4e270bbc75d7849fe880e34842526
-  - path: .agents/skills/ageroot-orchestrate/orca/RUNBOOK.md
+    sha256: a4af0dea9fb4555ae388d10636d468f6c3c7e785a2e319e18901d65b68b065a9
+  - path: .agents/skills/ageroot-orchestrate/tests/test_adapter.py
     strategy: generated
-    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/orca/RUNBOOK.md
-    sha256: 26a0c862b97277f02dcb31f47e5c5618e4180a23ca7fa259e835790476a7c6bd
-  - path: .agents/skills/ageroot-orchestrate/orca/adapter.py
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/tests/test_adapter.py
+    sha256: 1b3fcdcb03e6be9564b77fa28be1e2d6c562ecb162b7ccb481c179fcf2ebbd89
+  - path: .agents/skills/ageroot-orchestrate/tests/test_roles.py
     strategy: generated
-    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/orca/adapter.py
-    sha256: 3b19d2ba8e1c50a0bd2051ce3e3ba7e0aeebb11e71cbe4b9076e87c1e8d0ab5c
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/tests/test_roles.py
+    sha256: fccbc0ee4cc70c0c6ece67c05d57630832d31d5cb33c8e97dec23cb656e02819
+  - path: .agents/skills/ageroot-orchestrate/tests/test_validate.py
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/ageroot-orchestrate/tests/test_validate.py
+    sha256: 9b4012bc725de1c9e96f7d4c7198a04358a5df986bfbf585e07e51960a8da158
+  - path: .agents/skills/skill-catalog/SKILL.md
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/skill-catalog/SKILL.md
+    sha256: 8aedf7d0d77d21d179036c23804c17740577ec389ffd201d8f48c75afd485cd7
+  - path: .agents/skills/skill-catalog/apm.yml.example
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/skill-catalog/apm.yml.example
+    sha256: eb560d601a7830a1f1d727fc33baa4c4659b4de88260573e9122b3ae22d59eec
+  - path: .agents/skills/skill-catalog/scripts/skill_catalog.py
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/skill-catalog/scripts/skill_catalog.py
+    sha256: 22a594a7dcace82ea4cd415c73d26cd792d537d7b73ebcf998824ca066aefab4
+  - path: .agents/skills/skill-catalog/tests/test_skill_catalog.py
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/skill-catalog/tests/test_skill_catalog.py
+    sha256: 13b7db1fa4fc1cea052c07b39c99ac9cb43b2eb0a52ae1fdc6d12dc168f7172c
+  - path: .agents/skills/skill-catalog/references/INDEX.md
+    strategy: generated
+    snapshot: .agents/snapshots/.agents/skills/skill-catalog/references/INDEX.md
+    sha256: 76d65f764af8778c9af6edbedb2a1429e006d9d0449056efa6ef3068e0892dcb
   - path: .agents/skills/ageroot-roles/SKILL.md
     strategy: generated
     snapshot: .agents/snapshots/.agents/skills/ageroot-roles/SKILL.md

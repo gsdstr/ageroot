@@ -7,13 +7,13 @@ targets:
 dependencies:
   apm:
     # region:ageroot-skills kind:generated
-    # First-party monorepo skills (local dev)
-    - ./skills/ageroot
-    - ./skills/ageroot-orchestrate
-    - ./skills/skill-catalog
-    - ./skills/plan-proposals
-    - ./skills/memory-manager
-    - ./skills/memory-maintenance
+    # First-party Ageroot skills (remote)
+    - gsdstr/ageroot/skills/ageroot
+    - gsdstr/ageroot/skills/ageroot-orchestrate
+    - gsdstr/ageroot/skills/skill-catalog
+    - gsdstr/ageroot/skills/plan-proposals
+    - gsdstr/ageroot/skills/memory-manager
+    - gsdstr/ageroot/skills/memory-maintenance
     # Core & workflow skills
     - JuliusBrussee/caveman/skills/caveman
     - JuliusBrussee/caveman/skills/ultracave
@@ -33,4 +33,11 @@ dependencies:
     - mattpocock/skills/skills/productivity/writing-for-agents
     # endregion:ageroot-skills
     # region:project-skills kind:user
+    # Local monorepo overrides (last-write-wins in APM)
+    - ./skills/ageroot
+    - ./skills/ageroot-orchestrate
+    - ./skills/skill-catalog
+    - ./skills/plan-proposals
+    - ./skills/memory-manager
+    - ./skills/memory-maintenance
     # endregion:project-skills

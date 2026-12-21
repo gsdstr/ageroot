@@ -395,6 +395,28 @@ class TestAgerootUpdateEngine(unittest.TestCase):
         self.assertEqual(report_subsequent[rel_path].result_class, ResultClass.UNCHANGED)
         self.assertTrue(report_subsequent.is_eligible)
 
+    def test_apply_advances_snapshot_for_already_updated_file(self):
+        rel_path = ".agents/role.py"
+        base_text = "version = 1\n"
+        new_text = "version = 2\n"
+        (self.root / rel_path).write_text(new_text, encoding="utf-8")
+        sha = self.engine.snapshot_store.write_snapshot_atomic(rel_path, base_text)
+        self.engine.state["managed_files"] = [
+            {"path": rel_path, "strategy": "generated",
+             "snapshot": f".agents/snapshots/{rel_path}", "sha256": sha}
+        ]
+        self.state_path.write_text(SimpleYamlHelper.dump(self.engine.state), encoding="utf-8")
+
+        report = self.engine.dry_run({rel_path: new_text})
+        self.assertEqual(report[rel_path].result_class, ResultClass.UNCHANGED)
+        outcome = self.engine.apply(report)
+        self.assertTrue(outcome.success)
+        self.assertEqual(outcome.applied_paths, [])
+
+        next_report = self.engine.dry_run({rel_path: new_text})
+        self.assertEqual(next_report[rel_path].result_class, ResultClass.UNCHANGED)
+        self.assertTrue(next_report.is_eligible)
+
     def test_planning_path_excluded_from_dry_run_and_reporting(self):
         plan_path = ".planning/feature/task_plan.md"
         renders = {

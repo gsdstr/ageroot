@@ -27,8 +27,9 @@ use @rtk:`rules/rtk-rules.md`
 <!-- frame-begin -->
 Response Integrity Frame:
 - Start every user-facing message with `▼` on its own line.
-- End every user-facing message with `▲` on its own line.
-- Use only when communicating with user.
+- End with `▲` on its own line.
+- Frame only user-facing messages.
+
 <!-- frame-end -->
 
 <!-- region:infrastructure kind:generated -->
@@ -41,16 +42,13 @@ Any harness can mount these shared skills and protocols (Claude Code, Cursor, Wi
 - `protocols/tool_schemas/` — typed interfaces for external tools
 - `protocols/delegation.md` — rules for sub-agent handoff
 
-## Orca orchestration adapter
+## Host orchestration adapters
 
-- Availability: enabled; default mode: `neutral`.
-- Package: `.agents/skills/ageroot-orchestrate/orca/`; audit:
+- Availability: enabled; default mode: `auto` (host-first: prefer active host orchestrator such as `orca` or `herdal` over built-in subagents; fall back to `neutral` with an explicit warning if the host CLI/runtime is unavailable).
+- Package: `.agents/skills/ageroot-orchestrate/orca/` (and `herdal/` stub); audit:
   `.planning/<plan-id>/orca/`.
-- Owner selects `mode: orca` or `mode: neutral` in a request; explicit request
-  mode overrides this default.
-- Use `/ageroot-orchestrate`. Read
-  `.agents/skills/ageroot-orchestrate/orca/RUNBOOK.md` before using Orca mode. Do not invoke
-  Orca for a neutral task.
+- Owner may override with `mode: auto`, `mode: orca`, `mode: herdal`, or `mode: neutral` (or `AGEROOT_ORCHESTRATOR`).
+- Use `/ageroot-orchestrate`. Read the runbook returned by `scripts/roles.py preflight` (`orchestrator.runbook`) before dispatching workers.
 
 ## Skill: planning-with-files (when available)
 

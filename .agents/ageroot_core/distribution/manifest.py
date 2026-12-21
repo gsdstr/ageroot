@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-
 @dataclass(frozen=True)
 class MappingRule:
     """Mapping from a source directory or file to a destination in the payload."""
@@ -15,7 +14,6 @@ class MappingRule:
     strategy: str = "generated"
     pattern: str = "**/*"
 
-
 @dataclass
 class DistributionComponent:
     """A named, independently selectable distribution unit."""
@@ -23,7 +21,6 @@ class DistributionComponent:
     description: str
     is_default: bool
     rules: List[MappingRule] = field(default_factory=list)
-
 
 def get_default_components() -> Dict[str, DistributionComponent]:
     """Returns the canonical catalog of Ageroot distribution components."""
@@ -41,6 +38,11 @@ def get_default_components() -> Dict[str, DistributionComponent]:
                 MappingRule(
                     source_prefix="templates/core/.agents/AGENTS.md",
                     target_prefix=".agents/AGENTS.md",
+                    strategy="managed-regions",
+                ),
+                MappingRule(
+                    source_prefix="templates/core/apm.yml",
+                    target_prefix="apm.yml",
                     strategy="managed-regions",
                 ),
                 MappingRule(
