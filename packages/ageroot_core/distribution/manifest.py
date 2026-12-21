@@ -44,6 +44,11 @@ def get_default_components() -> Dict[str, DistributionComponent]:
                     strategy="managed-regions",
                 ),
                 MappingRule(
+                    source_prefix="templates/core/apm.yml",
+                    target_prefix="apm.yml",
+                    strategy="managed-regions",
+                ),
+                MappingRule(
                     source_prefix="templates/core/.agents/PREFERENCES.md",
                     target_prefix=".agents/PREFERENCES.md",
                     strategy="generated",

@@ -40,7 +40,7 @@ HOST_ORCHESTRATORS = {
 }
 # Defaults are preferences, not claims of subscription/model availability.
 DEFAULT_MODELS = {
-    'agy': 'gemini-4-hydrogen',
+    'agy': 'gemini-helium',
     'codex': 'gpt-5.6-sol',
     'claude': 'claude-sonnet-4-6',
     'hermes': 'default',
